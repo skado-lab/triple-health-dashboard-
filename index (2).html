@@ -1,0 +1,236 @@
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.js"></script>
+
+<style>
+*{box-sizing:border-box;margin:0;padding:0;}
+.db{padding:1rem 0;}
+.cards{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin-bottom:1.5rem;}
+.card{background:var(--color-background-secondary);border-radius:var(--border-radius-md);padding:14px 16px;}
+.card-label{font-size:12px;color:var(--color-text-secondary);margin-bottom:6px;}
+.card-value{font-size:22px;font-weight:500;color:var(--color-text-primary);}
+.card-sub{font-size:11px;color:var(--color-text-secondary);margin-top:4px;}
+.badge{display:inline-block;font-size:11px;padding:2px 8px;border-radius:99px;margin-top:4px;}
+.b-ok{background:#EAF3DE;color:#3B6D11;}
+.b-warn{background:#FAEEDA;color:#854F0B;}
+.b-bad{background:#FCEBEB;color:#A32D2D;}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:1rem;margin-bottom:1.5rem;}
+.panel{background:var(--color-background-primary);border:0.5px solid var(--color-border-tertiary);border-radius:var(--border-radius-lg);padding:1rem 1.25rem;}
+.panel h3{font-size:13px;font-weight:500;color:var(--color-text-primary);margin-bottom:12px;}
+select{font-size:13px;padding:4px 10px;border-radius:var(--border-radius-md);border:0.5px solid var(--color-border-secondary);background:var(--color-background-primary);color:var(--color-text-primary);cursor:pointer;}
+.tab{font-size:12px;padding:4px 12px;border-radius:99px;border:0.5px solid var(--color-border-secondary);background:var(--color-background-primary);color:var(--color-text-secondary);cursor:pointer;}
+.tab.active{background:var(--color-background-secondary);color:var(--color-text-primary);font-weight:500;}
+.leg-item{display:flex;align-items:center;gap:5px;font-size:11px;color:var(--color-text-secondary);}
+.leg-sq{width:9px;height:9px;border-radius:2px;flex-shrink:0;}
+</style>
+
+<div class="db">
+  <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:1.25rem;flex-wrap:wrap;gap:8px;">
+    <div>
+      <div style="font-size:18px;font-weight:500;color:var(--color-text-primary);">ウェルビーイング ダッシュボード</div>
+      <div style="font-size:12px;color:var(--color-text-secondary);margin-top:2px;">Employee Wellbeing &amp; Performance</div>
+    </div>
+    <div style="display:flex;gap:8px;align-items:center;">
+      <select id="empSel" onchange="onEmpChange()">
+        <option value="0">田中 誠（エンジニアリング）</option>
+        <option value="1">山田 花子（営業）</option>
+        <option value="2">佐藤 健（マーケティング）</option>
+      </select>
+      <div class="badge b-ok" id="overall-badge">総合: 良好</div>
+    </div>
+  </div>
+
+  <div class="cards">
+    <div class="card"><div class="card-label">🌙 睡眠</div><div class="card-value" id="v-sleep">6.8h</div><div class="card-sub">推奨: 7–9時間</div><div class="badge b-warn" id="b-sleep">やや不足</div></div>
+    <div class="card"><div class="card-label">🏃 運動</div><div class="card-value" id="v-ex">3日/週</div><div class="card-sub">推奨: 3–5日</div><div class="badge b-ok" id="b-ex">達成</div></div>
+    <div class="card"><div class="card-label">🥗 栄養</div><div class="card-value" id="v-nut">72%</div><div class="card-sub">バランス指数</div><div class="badge b-warn" id="b-nut">改善余地</div></div>
+    <div class="card"><div class="card-label">📊 プレゼンティーズム</div><div class="card-value" id="v-pre">18%</div><div class="card-sub">パフォーマンス損失</div><div class="badge b-warn" id="b-pre">中程度</div></div>
+  </div>
+
+  <div class="grid2">
+    <div class="panel">
+      <h3>職場能力レーダー</h3>
+      <div style="position:relative;height:220px;"><canvas id="cRadar"></canvas></div>
+    </div>
+    <div class="panel">
+      <h3>直近2週間の睡眠</h3>
+      <div style="position:relative;height:220px;"><canvas id="cSleep"></canvas></div>
+    </div>
+  </div>
+
+  <div class="panel" style="margin-bottom:1.5rem;">
+    <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:10px;flex-wrap:wrap;gap:6px;">
+      <h3 style="margin:0;">月次トレンド</h3>
+      <div style="display:flex;gap:4px;">
+        <button class="tab active" onclick="switchTab(this,'sleep')">睡眠</button>
+        <button class="tab" onclick="switchTab(this,'ex')">運動</button>
+        <button class="tab" onclick="switchTab(this,'pre')">プレゼンティーズム</button>
+      </div>
+    </div>
+    <div style="display:flex;gap:14px;margin-bottom:8px;">
+      <div class="leg-item"><div class="leg-sq" style="background:#7F77DD;"></div><span id="leg-emp">田中 誠</span></div>
+      <div class="leg-item"><div class="leg-sq" style="background:#1D9E75;"></div><span>チーム平均</span></div>
+    </div>
+    <div style="position:relative;height:160px;"><canvas id="cTrend"></canvas></div>
+  </div>
+
+  <div class="panel">
+    <h3>プレゼンティーズム 要因内訳</h3>
+    <div style="display:grid;grid-template-columns:160px 1fr;gap:1rem;align-items:center;">
+      <div style="position:relative;height:160px;"><canvas id="cDough"></canvas></div>
+      <div>
+        <div id="pre-breakdown"></div>
+        <div style="margin-top:12px;padding-top:10px;border-top:0.5px solid var(--color-border-tertiary);">
+          <div style="font-size:11px;color:var(--color-text-secondary);">推定パフォーマンス損失</div>
+          <div style="font-size:22px;font-weight:500;margin-top:2px;" id="pre-total">18%</div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+const EMP = [
+  {name:'田中 誠',overall:'良好',oClass:'ok',
+   vSleep:'6.8h',bSleep:'やや不足',cSleep:'warn',
+   vEx:'3日/週',bEx:'達成',cEx:'ok',
+   vNut:'72%',bNut:'改善余地',cNut:'warn',
+   vPre:'18%',bPre:'中程度',cPre:'warn',
+   radar:[82,75,90,68,60,95],
+   sleepDaily:[6.5,7.2,6.8,6.3,7.0,6.9,6.5,7.1,6.8,7.3,6.2,6.7,7.0,6.8],
+   tSleep:[6.9,7.0,6.8,6.7,6.8,6.9],tEx:[3,3,4,3,3,3],tPre:[20,19,18,18,17,18],
+   parts:[8,5,3,2]},
+  {name:'山田 花子',overall:'注意',oClass:'warn',
+   vSleep:'5.9h',bSleep:'不足',cSleep:'bad',
+   vEx:'2日/週',bEx:'不足',cEx:'bad',
+   vNut:'65%',bNut:'改善余地',cNut:'warn',
+   vPre:'28%',bPre:'高め',cPre:'bad',
+   radar:[88,72,85,80,70,74],
+   sleepDaily:[5.5,6.0,5.8,5.9,6.1,5.7,5.9,6.2,5.6,5.8,6.0,5.9,5.7,5.9],
+   tSleep:[6.2,6.0,5.9,5.9,5.8,5.9],tEx:[2,2,2,3,2,2],tPre:[25,26,27,28,28,28],
+   parts:[12,8,5,3]},
+  {name:'佐藤 健',overall:'良好',oClass:'ok',
+   vSleep:'7.5h',bSleep:'良好',cSleep:'ok',
+   vEx:'4日/週',bEx:'達成',cEx:'ok',
+   vNut:'85%',bNut:'良好',cNut:'ok',
+   vPre:'8%',bPre:'低め',cPre:'ok',
+   radar:[76,88,80,92,78,82],
+   sleepDaily:[7.2,7.5,7.8,7.4,7.6,7.3,7.5,7.7,7.4,7.6,7.5,7.8,7.3,7.5],
+   tSleep:[7.2,7.3,7.4,7.5,7.5,7.5],tEx:[4,4,4,3,4,4],tPre:[12,10,9,9,8,8],
+   parts:[3,2,2,1]}
+];
+const MONTHS=['1月','2月','3月','4月','5月','6月'];
+const DAYS=['月','火','水','木','金','土','日','月','火','水','木','金','土','日'];
+const TEAM_AVG={sleep:[7.1,7.0,7.0,6.9,7.0,7.0],ex:[3,3,3,3,3,3],pre:[19,20,19,18,18,18]};
+const PRE_LABELS=['睡眠不足','栄養・疲労','ストレス','その他'];
+const PRE_COLORS=['#7F77DD','#1D9E75','#EF9F27','#E24B4A'];
+
+let currentTab='sleep';
+let charts={};
+
+function bc(c){return c==='ok'?'b-ok':c==='bad'?'b-bad':'b-warn';}
+
+function buildCharts(e){
+  const isDark=matchMedia('(prefers-color-scheme:dark)').matches;
+  const tc=isDark?'rgba(255,255,255,0.55)':'rgba(0,0,0,0.45)';
+  const gc=isDark?'rgba(255,255,255,0.08)':'rgba(0,0,0,0.07)';
+
+  if(charts.radar){charts.radar.destroy();}
+  charts.radar=new Chart(document.getElementById('cRadar'),{
+    type:'radar',
+    data:{
+      labels:['コミュニケーション','問題解決','チームワーク','創造性','リーダーシップ','専門知識'],
+      datasets:[{label:'スコア',data:e.radar,
+        backgroundColor:'rgba(127,119,221,0.2)',borderColor:'#7F77DD',
+        pointBackgroundColor:'#7F77DD',pointRadius:4,borderWidth:2}]
+    },
+    options:{responsive:true,maintainAspectRatio:false,
+      plugins:{legend:{display:false}},
+      scales:{r:{min:0,max:100,
+        ticks:{stepSize:25,color:tc,font:{size:10},backdropColor:'transparent'},
+        grid:{color:gc},angleLines:{color:gc},
+        pointLabels:{color:tc,font:{size:10}}}}}
+  });
+
+  const slColors=e.sleepDaily.map(v=>v>=7?'#1D9E75':v>=6?'#EF9F27':'#E24B4A');
+  if(charts.sleep){charts.sleep.destroy();}
+  charts.sleep=new Chart(document.getElementById('cSleep'),{
+    type:'bar',
+    data:{labels:DAYS,datasets:[{label:'睡眠(h)',data:e.sleepDaily,
+      backgroundColor:slColors,borderRadius:3,borderSkipped:false}]},
+    options:{responsive:true,maintainAspectRatio:false,
+      plugins:{legend:{display:false},tooltip:{callbacks:{label:c=>c.parsed.y.toFixed(1)+'h'}}},
+      scales:{
+        x:{ticks:{color:tc,font:{size:10}},grid:{display:false}},
+        y:{min:0,max:10,ticks:{color:tc,font:{size:10},callback:v=>v+'h'},grid:{color:gc}}}}
+  });
+
+  buildTrend(e);
+
+  if(charts.dough){charts.dough.destroy();}
+  charts.dough=new Chart(document.getElementById('cDough'),{
+    type:'doughnut',
+    data:{labels:PRE_LABELS,datasets:[{data:e.parts,
+      backgroundColor:PRE_COLORS,borderWidth:0,hoverOffset:4}]},
+    options:{responsive:true,maintainAspectRatio:false,cutout:'65%',
+      plugins:{legend:{display:false}}}
+  });
+
+  const bd=document.getElementById('pre-breakdown');
+  bd.innerHTML=PRE_LABELS.map((l,i)=>
+    `<div style="display:flex;align-items:center;gap:8px;margin-bottom:8px;font-size:12px;">
+      <span style="width:10px;height:10px;border-radius:2px;background:${PRE_COLORS[i]};flex-shrink:0;"></span>
+      <span style="color:var(--color-text-secondary);">${l}</span>
+      <span style="margin-left:auto;font-weight:500;">${e.parts[i]}%</span>
+    </div>`).join('');
+}
+
+function buildTrend(e){
+  let empD,teamD;
+  if(currentTab==='sleep'){empD=e.tSleep;teamD=TEAM_AVG.sleep;}
+  else if(currentTab==='ex'){empD=e.tEx;teamD=TEAM_AVG.ex;}
+  else{empD=e.tPre;teamD=TEAM_AVG.pre;}
+  const isDark=matchMedia('(prefers-color-scheme:dark)').matches;
+  const tc=isDark?'rgba(255,255,255,0.55)':'rgba(0,0,0,0.45)';
+  const gc=isDark?'rgba(255,255,255,0.08)':'rgba(0,0,0,0.07)';
+  if(charts.trend){charts.trend.destroy();}
+  charts.trend=new Chart(document.getElementById('cTrend'),{
+    type:'line',
+    data:{labels:MONTHS,datasets:[
+      {label:e.name,data:empD,borderColor:'#7F77DD',backgroundColor:'rgba(127,119,221,0.1)',
+       tension:0.4,fill:true,borderWidth:2,pointRadius:3},
+      {label:'チーム平均',data:teamD,borderColor:'#1D9E75',backgroundColor:'transparent',
+       tension:0.4,borderDash:[5,4],borderWidth:1.5,pointRadius:2}
+    ]},
+    options:{responsive:true,maintainAspectRatio:false,
+      plugins:{legend:{display:false}},
+      scales:{
+        x:{ticks:{color:tc,font:{size:11}},grid:{display:false}},
+        y:{ticks:{color:tc,font:{size:10}},grid:{color:gc}}}}
+  });
+}
+
+function onEmpChange(){
+  const e=EMP[+document.getElementById('empSel').value];
+  document.getElementById('v-sleep').textContent=e.vSleep;
+  document.getElementById('v-ex').textContent=e.vEx;
+  document.getElementById('v-nut').textContent=e.vNut;
+  document.getElementById('v-pre').textContent=e.vPre;
+  document.getElementById('pre-total').textContent=e.vPre;
+  document.getElementById('leg-emp').textContent=e.name;
+  const ob=document.getElementById('overall-badge');
+  ob.textContent='総合: '+e.overall; ob.className='badge b-'+bc(e.oClass);
+  [['b-sleep',e.bSleep,e.cSleep],['b-ex',e.bEx,e.cEx],['b-nut',e.bNut,e.cNut],['b-pre',e.bPre,e.cPre]]
+    .forEach(([id,txt,cls])=>{const el=document.getElementById(id);el.textContent=txt;el.className='badge b-'+bc(cls);});
+  buildCharts(e);
+}
+
+function switchTab(btn,tab){
+  document.querySelectorAll('.tab').forEach(b=>b.classList.remove('active'));
+  btn.classList.add('active');
+  currentTab=tab;
+  const e=EMP[+document.getElementById('empSel').value];
+  buildTrend(e);
+}
+
+buildCharts(EMP[0]);
+</script>
