@@ -1,236 +1,398 @@
-
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1.0">
+<title>トリプルヘルス ダッシュボード｜クローバーコスメ</title>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.js"></script>
-
 <style>
 *{box-sizing:border-box;margin:0;padding:0;}
-.db{padding:1rem 0;}
-.cards{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin-bottom:1.5rem;}
-.card{background:var(--color-background-secondary);border-radius:var(--border-radius-md);padding:14px 16px;}
-.card-label{font-size:12px;color:var(--color-text-secondary);margin-bottom:6px;}
-.card-value{font-size:22px;font-weight:500;color:var(--color-text-primary);}
-.card-sub{font-size:11px;color:var(--color-text-secondary);margin-top:4px;}
-.badge{display:inline-block;font-size:11px;padding:2px 8px;border-radius:99px;margin-top:4px;}
-.b-ok{background:#EAF3DE;color:#3B6D11;}
-.b-warn{background:#FAEEDA;color:#854F0B;}
-.b-bad{background:#FCEBEB;color:#A32D2D;}
-.grid2{display:grid;grid-template-columns:1fr 1fr;gap:1rem;margin-bottom:1.5rem;}
-.panel{background:var(--color-background-primary);border:0.5px solid var(--color-border-tertiary);border-radius:var(--border-radius-lg);padding:1rem 1.25rem;}
-.panel h3{font-size:13px;font-weight:500;color:var(--color-text-primary);margin-bottom:12px;}
-select{font-size:13px;padding:4px 10px;border-radius:var(--border-radius-md);border:0.5px solid var(--color-border-secondary);background:var(--color-background-primary);color:var(--color-text-primary);cursor:pointer;}
-.tab{font-size:12px;padding:4px 12px;border-radius:99px;border:0.5px solid var(--color-border-secondary);background:var(--color-background-primary);color:var(--color-text-secondary);cursor:pointer;}
-.tab.active{background:var(--color-background-secondary);color:var(--color-text-primary);font-weight:500;}
-.leg-item{display:flex;align-items:center;gap:5px;font-size:11px;color:var(--color-text-secondary);}
-.leg-sq{width:9px;height:9px;border-radius:2px;flex-shrink:0;}
+body{font-family:Arial,sans-serif;background:#F0FAFA;color:#222;min-height:100vh;}
+.topbar{background:#0F6E56;color:#fff;padding:12px 24px;display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:10px;position:sticky;top:0;z-index:100;box-shadow:0 2px 8px rgba(0,0,0,0.15);}
+.topbar-left h1{font-size:16px;font-weight:700;letter-spacing:.03em;}
+.topbar-left p{font-size:11px;color:#A8E6DC;margin-top:2px;}
+.topbar-right{display:flex;gap:8px;align-items:center;flex-wrap:wrap;}
+.mode-btn{font-size:12px;padding:6px 14px;border-radius:20px;border:2px solid #4DD9C0;background:transparent;color:#A8E6DC;font-weight:700;cursor:pointer;}
+.mode-btn.active{background:#4DD9C0;color:#0F6E56;}
+.emp-select{font-size:13px;padding:7px 14px;border-radius:8px;border:2px solid #4DD9C0;background:#fff;color:#0F6E56;font-weight:700;cursor:pointer;min-width:210px;}
+.topbar-btn{background:#4DD9C0;color:#0F6E56;border:none;border-radius:8px;padding:7px 16px;font-size:12px;font-weight:700;cursor:pointer;}
+.topbar-btn:hover{background:#fff;}
+.welcome{display:flex;flex-direction:column;align-items:center;justify-content:center;min-height:82vh;gap:14px;padding:40px;text-align:center;}
+.welcome-icon{font-size:48px;}
+.welcome h2{font-size:22px;color:#0F6E56;font-weight:700;}
+.welcome p{font-size:13px;color:#666;line-height:1.8;}
+.db{display:none;padding:14px 16px;}
+.outer{display:grid;grid-template-columns:130px 1fr;gap:12px;margin-bottom:12px;}
+.info-col{display:flex;flex-direction:column;gap:8px;}
+.ic{border:1.5px solid #4DD9C0;border-radius:10px;padding:8px 10px;background:#fff;box-shadow:0 1px 4px rgba(77,217,192,0.10);}
+.ic .lbl{font-size:9px;color:#0F6E56;font-weight:700;margin-bottom:2px;letter-spacing:.04em;}
+.ic .val{font-size:12px;font-weight:700;color:#222;line-height:1.35;}
+.main-col{display:flex;flex-direction:column;gap:10px;}
+.top-row{display:grid;grid-template-columns:1fr 1fr;gap:10px;}
+.mid-row{display:grid;grid-template-columns:1fr 1fr;gap:10px;}
+.panel{background:#E8FAF7;border-radius:12px;padding:10px 14px;}
+.panel-title{font-size:11px;font-weight:700;color:#0F6E56;margin-bottom:6px;text-align:center;}
+.leg{display:flex;gap:10px;flex-wrap:wrap;margin-bottom:6px;}
+.li{display:flex;align-items:center;gap:4px;font-size:9px;color:#555;}
+.ls{width:9px;height:9px;border-radius:2px;flex-shrink:0;}
+.pie-grid{display:grid;grid-template-columns:1fr 1fr;gap:6px;align-items:center;}
+.pi{display:flex;flex-direction:column;justify-content:center;gap:7px;padding-left:8px;}
+.pr{font-size:10px;color:#666;}
+.pv{font-size:16px;font-weight:700;color:#222;}
+.pd{height:0.5px;background:#B0EDE3;margin:2px 0;}
+.pn{font-size:8px;color:#999;}
+.ranks-summary{display:grid;grid-template-columns:repeat(8,1fr);gap:6px;margin-bottom:8px;}
+.rk{background:#E8FAF7;border-radius:9px;padding:8px 3px;text-align:center;border:1px solid #B0EDE3;}
+.rk .rl{font-size:8px;color:#0F6E56;font-weight:700;margin-bottom:4px;line-height:1.3;}
+.rk .rn{font-size:17px;font-weight:700;color:#0F6E56;}
+.rk .rt{font-size:9px;color:#888;}
+.rk .ru{font-size:9px;color:#0F6E56;margin-top:1px;}
+.scores-row{display:grid;grid-template-columns:repeat(8,1fr);gap:6px;margin-bottom:12px;}
+.sc{background:#fff;border-radius:9px;padding:8px 3px;text-align:center;border:1px solid #B0EDE3;}
+.sc .sl{font-size:8px;color:#0F6E56;font-weight:700;margin-bottom:4px;line-height:1.3;}
+.sc .sv{font-size:17px;font-weight:700;color:#1A3A8F;}
+.sc .sa{font-size:10px;color:#888;margin-top:3px;}
+.cb{background:#E8FAF7;border-radius:10px;padding:12px 14px;margin-bottom:12px;border-left:3px solid #4DD9C0;}
+.ct{font-size:10px;font-weight:700;color:#0F6E56;margin-bottom:5px;letter-spacing:.04em;}
+.cx{font-size:11px;color:#333;line-height:1.8;}
+.section-hdr{display:flex;align-items:center;gap:8px;margin-bottom:12px;padding-bottom:7px;border-bottom:2px solid #4DD9C0;margin-top:16px;}
+.section-hdr h2{font-size:13px;font-weight:700;color:#0F6E56;}
+.rank-grid{display:grid;grid-template-columns:1fr 1fr;gap:12px;}
+.rp{background:#fff;border:1px solid #B0EDE3;border-radius:12px;padding:12px;box-shadow:0 1px 4px rgba(77,217,192,0.07);}
+.rp-title{font-size:12px;font-weight:700;color:#0F6E56;text-align:center;margin-bottom:3px;}
+.rp-sub{font-size:11px;color:#888;text-align:center;margin-bottom:8px;}
+.grp-info{background:#E8FAF7;border-radius:12px;padding:14px 16px;margin-bottom:12px;display:flex;align-items:center;gap:16px;flex-wrap:wrap;}
+.grp-badge{background:#0F6E56;color:#fff;border-radius:8px;padding:6px 16px;font-size:14px;font-weight:700;}
+.grp-meta{font-size:12px;color:#555;}
+@media print{.topbar .topbar-btn{display:none;}.emp-select{display:none;}.mode-btn{display:none;}.welcome{display:none!important;}.db{display:block!important;padding:6px;}.topbar{position:relative;box-shadow:none;}}
 </style>
-
-<div class="db">
-  <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:1.25rem;flex-wrap:wrap;gap:8px;">
-    <div>
-      <div style="font-size:18px;font-weight:500;color:var(--color-text-primary);">ウェルビーイング ダッシュボード</div>
-      <div style="font-size:12px;color:var(--color-text-secondary);margin-top:2px;">Employee Wellbeing &amp; Performance</div>
-    </div>
-    <div style="display:flex;gap:8px;align-items:center;">
-      <select id="empSel" onchange="onEmpChange()">
-        <option value="0">田中 誠（エンジニアリング）</option>
-        <option value="1">山田 花子（営業）</option>
-        <option value="2">佐藤 健（マーケティング）</option>
-      </select>
-      <div class="badge b-ok" id="overall-badge">総合: 良好</div>
-    </div>
+</head>
+<body>
+<div class="topbar">
+  <div class="topbar-left">
+    <h1>🌿 トリプルヘルス ダッシュボード</h1>
+    <p id="topbar-sub">クローバーコスメ｜個人ウェルビーイング レポート</p>
   </div>
-
-  <div class="cards">
-    <div class="card"><div class="card-label">🌙 睡眠</div><div class="card-value" id="v-sleep">6.8h</div><div class="card-sub">推奨: 7–9時間</div><div class="badge b-warn" id="b-sleep">やや不足</div></div>
-    <div class="card"><div class="card-label">🏃 運動</div><div class="card-value" id="v-ex">3日/週</div><div class="card-sub">推奨: 3–5日</div><div class="badge b-ok" id="b-ex">達成</div></div>
-    <div class="card"><div class="card-label">🥗 栄養</div><div class="card-value" id="v-nut">72%</div><div class="card-sub">バランス指数</div><div class="badge b-warn" id="b-nut">改善余地</div></div>
-    <div class="card"><div class="card-label">📊 プレゼンティーズム</div><div class="card-value" id="v-pre">18%</div><div class="card-sub">パフォーマンス損失</div><div class="badge b-warn" id="b-pre">中程度</div></div>
+  <div class="topbar-right">
+    <button class="mode-btn active" id="btn-emp" onclick="setMode('emp')">👤 個人</button>
+    <button class="mode-btn" id="btn-grp" onclick="setMode('grp')">🏢 役職別</button>
+    <select class="emp-select" id="empSel" onchange="selectEmp()">
+      <option value="">── 従業員を選択（51名）──</option>
+    </select>
+    <select class="emp-select" id="grpSel" onchange="selectGrp()" style="display:none;">
+      <option value="">── 役職グループを選択 ──</option>
+    </select>
+    <button class="topbar-btn" onclick="window.print()">🖨 印刷</button>
   </div>
+</div>
 
-  <div class="grid2">
-    <div class="panel">
-      <h3>職場能力レーダー</h3>
-      <div style="position:relative;height:220px;"><canvas id="cRadar"></canvas></div>
-    </div>
-    <div class="panel">
-      <h3>直近2週間の睡眠</h3>
-      <div style="position:relative;height:220px;"><canvas id="cSleep"></canvas></div>
-    </div>
-  </div>
+<div class="welcome" id="welcome">
+  <div class="welcome-icon">🌿</div>
+  <h2 id="welcome-title">従業員を選択してください</h2>
+  <p id="welcome-desc">右上のプルダウンから氏名を選ぶと個人のダッシュボードが表示されます。</p>
+</div>
 
-  <div class="panel" style="margin-bottom:1.5rem;">
-    <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:10px;flex-wrap:wrap;gap:6px;">
-      <h3 style="margin:0;">月次トレンド</h3>
-      <div style="display:flex;gap:4px;">
-        <button class="tab active" onclick="switchTab(this,'sleep')">睡眠</button>
-        <button class="tab" onclick="switchTab(this,'ex')">運動</button>
-        <button class="tab" onclick="switchTab(this,'pre')">プレゼンティーズム</button>
+<div class="db" id="db">
+  <!-- 個人モード -->
+  <div id="emp-view">
+    <div class="outer">
+      <div class="info-col">
+        <div class="ic"><div class="lbl">氏名</div><div class="val" id="i-name"></div></div>
+        <div class="ic"><div class="lbl">実施日</div><div class="val" id="i-date"></div></div>
+        <div class="ic"><div class="lbl">役職</div><div class="val" id="i-role"></div></div>
+        <div class="ic"><div class="lbl">役職グループ</div><div class="val" id="i-rgroup"></div></div>
       </div>
-    </div>
-    <div style="display:flex;gap:14px;margin-bottom:8px;">
-      <div class="leg-item"><div class="leg-sq" style="background:#7F77DD;"></div><span id="leg-emp">田中 誠</span></div>
-      <div class="leg-item"><div class="leg-sq" style="background:#1D9E75;"></div><span>チーム平均</span></div>
-    </div>
-    <div style="position:relative;height:160px;"><canvas id="cTrend"></canvas></div>
-  </div>
-
-  <div class="panel">
-    <h3>プレゼンティーズム 要因内訳</h3>
-    <div style="display:grid;grid-template-columns:160px 1fr;gap:1rem;align-items:center;">
-      <div style="position:relative;height:160px;"><canvas id="cDough"></canvas></div>
-      <div>
-        <div id="pre-breakdown"></div>
-        <div style="margin-top:12px;padding-top:10px;border-top:0.5px solid var(--color-border-tertiary);">
-          <div style="font-size:11px;color:var(--color-text-secondary);">推定パフォーマンス損失</div>
-          <div style="font-size:22px;font-weight:500;margin-top:2px;" id="pre-total">18%</div>
+      <div class="main-col">
+        <div class="top-row">
+          <div class="panel">
+            <div class="leg">
+              <div class="li"><div class="ls" style="background:#2BBFA8;"></div>個人</div>
+              <div class="li"><div class="ls" style="background:#F5C842;border:1px dashed #b89600;"></div>役職グループ平均</div>
+              <div class="li"><div class="ls" style="background:#F4A57A;border:1px dashed #c07040;"></div>全社</div>
+            </div>
+            <div style="position:relative;height:200px;"><canvas id="cRadar"></canvas></div>
+          </div>
+          <div class="panel">
+            <div class="leg">
+              <div class="li"><div class="ls" style="background:#2BBFA8;"></div>個人</div>
+              <div class="li"><div class="ls" style="background:#F5C842;border:1px dashed #b89600;"></div>役職グループ平均</div>
+              <div class="li"><div class="ls" style="background:#F4A57A;border:1px dashed #c07040;"></div>全社</div>
+            </div>
+            <div style="position:relative;height:200px;"><canvas id="cLife"></canvas></div>
+          </div>
+        </div>
+        <div class="mid-row">
+          <div class="panel">
+            <div class="panel-title">退職リスク</div>
+            <div style="position:relative;height:152px;"><canvas id="cRisk"></canvas></div>
+          </div>
+          <div class="panel pie-grid">
+            <div>
+              <div class="leg" style="margin-bottom:5px;">
+                <div class="li"><div class="ls" style="background:#2BBFA8;"></div>パフォーマンス</div>
+                <div class="li"><div class="ls" style="background:#A8E6DC;"></div>プレゼンティーズム</div>
+              </div>
+              <div style="position:relative;height:152px;"><canvas id="cPie"></canvas></div>
+            </div>
+            <div class="pi">
+              <div><div class="pr">パフォーマンス</div><div class="pv" id="p-perf">—</div></div>
+              <div class="pd"></div>
+              <div><div class="pr">プレゼンティーズム</div><div class="pv" id="p-pre">—</div></div>
+              <div class="pd"></div>
+              <div class="pn">※東大1項目法による算出</div>
+            </div>
+          </div>
         </div>
       </div>
     </div>
+    <div class="ranks-summary" id="ranks-summary"></div>
+    <div class="scores-row" id="scores-row"></div>
+    <div class="section-hdr"><h2>📊 役職グループ別 項目比較グラフ</h2></div>
+    <div class="rank-grid" id="grp-compare-grid"></div>
+    <div class="section-hdr"><h2>👤 同役職グループ内 個人別スコア</h2></div>
+    <div class="rank-grid" id="personal-rank-grid"></div>
+  </div>
+
+  <!-- 役職グループモード -->
+  <div id="grp-view" style="display:none;">
+    <div class="grp-info">
+      <div class="grp-badge" id="grp-badge">グループ名</div>
+      <div class="grp-meta" id="grp-meta"></div>
+    </div>
+    <div class="top-row" style="margin-bottom:10px;">
+      <div class="panel">
+        <div class="leg">
+          <div class="li"><div class="ls" style="background:#7F77DD;"></div>グループ平均</div>
+          <div class="li"><div class="ls" style="background:#F4A57A;border:1px dashed #c07040;"></div>全社平均</div>
+        </div>
+        <div style="position:relative;height:220px;"><canvas id="gRadar"></canvas></div>
+      </div>
+      <div class="panel">
+        <div class="leg">
+          <div class="li"><div class="ls" style="background:#7F77DD;"></div>グループ平均</div>
+          <div class="li"><div class="ls" style="background:#F4A57A;border:1px dashed #c07040;"></div>全社平均</div>
+        </div>
+        <div style="position:relative;height:220px;"><canvas id="gLife"></canvas></div>
+      </div>
+    </div>
+    <div class="section-hdr"><h2>📊 役職グループ別 項目比較グラフ</h2></div>
+    <div class="rank-grid" id="grp-rank-grid"></div>
   </div>
 </div>
 
 <script>
-const EMP = [
-  {name:'田中 誠',overall:'良好',oClass:'ok',
-   vSleep:'6.8h',bSleep:'やや不足',cSleep:'warn',
-   vEx:'3日/週',bEx:'達成',cEx:'ok',
-   vNut:'72%',bNut:'改善余地',cNut:'warn',
-   vPre:'18%',bPre:'中程度',cPre:'warn',
-   radar:[82,75,90,68,60,95],
-   sleepDaily:[6.5,7.2,6.8,6.3,7.0,6.9,6.5,7.1,6.8,7.3,6.2,6.7,7.0,6.8],
-   tSleep:[6.9,7.0,6.8,6.7,6.8,6.9],tEx:[3,3,4,3,3,3],tPre:[20,19,18,18,17,18],
-   parts:[8,5,3,2]},
-  {name:'山田 花子',overall:'注意',oClass:'warn',
-   vSleep:'5.9h',bSleep:'不足',cSleep:'bad',
-   vEx:'2日/週',bEx:'不足',cEx:'bad',
-   vNut:'65%',bNut:'改善余地',cNut:'warn',
-   vPre:'28%',bPre:'高め',cPre:'bad',
-   radar:[88,72,85,80,70,74],
-   sleepDaily:[5.5,6.0,5.8,5.9,6.1,5.7,5.9,6.2,5.6,5.8,6.0,5.9,5.7,5.9],
-   tSleep:[6.2,6.0,5.9,5.9,5.8,5.9],tEx:[2,2,2,3,2,2],tPre:[25,26,27,28,28,28],
-   parts:[12,8,5,3]},
-  {name:'佐藤 健',overall:'良好',oClass:'ok',
-   vSleep:'7.5h',bSleep:'良好',cSleep:'ok',
-   vEx:'4日/週',bEx:'達成',cEx:'ok',
-   vNut:'85%',bNut:'良好',cNut:'ok',
-   vPre:'8%',bPre:'低め',cPre:'ok',
-   radar:[76,88,80,92,78,82],
-   sleepDaily:[7.2,7.5,7.8,7.4,7.6,7.3,7.5,7.7,7.4,7.6,7.5,7.8,7.3,7.5],
-   tSleep:[7.2,7.3,7.4,7.5,7.5,7.5],tEx:[4,4,4,3,4,4],tPre:[12,10,9,9,8,8],
-   parts:[3,2,2,1]}
-];
-const MONTHS=['1月','2月','3月','4月','5月','6月'];
-const DAYS=['月','火','水','木','金','土','日','月','火','水','木','金','土','日'];
-const TEAM_AVG={sleep:[7.1,7.0,7.0,6.9,7.0,7.0],ex:[3,3,3,3,3,3],pre:[19,20,19,18,18,18]};
-const PRE_LABELS=['睡眠不足','栄養・疲労','ストレス','その他'];
-const PRE_COLORS=['#7F77DD','#1D9E75','#EF9F27','#E24B4A'];
+var RADAR_SHORT=['安心感','上司関係','業務評価','モチベ','やりがい','チームワーク','同僚関係'];
+var RADAR_FULL=['職場の安心感','上司との関係','業務評価','モチベーション','やりがい','チームワーク','同僚との関係'];
+var LIFE_LABELS=['運動','入浴','睡眠','栄養'];
+var EMP=[{"date": "2026/03/03", "name": "松野 浩世", "role": "係長", "role_group": "係長", "branch": "", "dept": "", "radar": [3.3, 4.0, 3.0, 2.0, 2.8, 4.0, 3.3], "life": [20, 80, 60, 100], "perf": 100, "pre": 0, "risk": [6.5, 6.0, 4.7], "comment": "", "dAR": [3.27, 3.67, 2.93, 2.83, 2.93, 3.75, 3.72], "dAL": [50.0, 56.67, 50.0, 87.5], "cAR": [3.54, 4.07, 3.09, 2.94, 3.21, 4.2, 3.65], "cAL": [51.76, 66.27, 49.8, 74.51], "dT": 6, "dM": [{"n": "松野 浩世", "r": [3.3, 4.0, 3.0, 2.0, 2.8, 4.0, 3.3]}, {"n": "平川 孝", "r": [3.5, 5.0, 3.5, 3.5, 4.0, 5.0, 4.7]}, {"n": "大庭信子", "r": [1.2, 1.0, 1.0, 3.0, 1.3, 1.0, 2.3]}, {"n": "脇 穂菜美", "r": [4.2, 5.0, 4.3, 3.5, 3.0, 5.0, 4.7]}, {"n": "竜川忍", "r": [4.7, 5.0, 3.8, 4.0, 4.5, 5.0, 5.0]}, {"n": "野端 康裕", "r": [2.7, 2.0, 2.0, 1.0, 2.0, 2.5, 2.3]}], "rR": [31, 27, 26, 40, 35, 30, 31], "oR": 37, "oT": 51}, {"date": "2026/03/03", "name": "山本恒平", "role": "製造管理部 購買物流課 課長補佐", "role_group": "課長・課長補佐", "branch": "", "dept": "", "radar": [3.0, 4.5, 3.3, 2.0, 2.8, 4.5, 4.3], "life": [100, 80, 60, 100], "perf": 80, "pre": 20, "risk": [6.5, 3.0, 2.0], "comment": "", "dAR": [2.98, 3.6, 2.88, 2.8, 2.68, 4.0, 3.32], "dAL": [72.0, 72.0, 48.0, 71.0], "cAR": [3.54, 4.07, 3.09, 2.94, 3.21, 4.2, 3.65], "cAL": [51.76, 66.27, 49.8, 74.51], "dT": 5, "dM": [{"n": "山本恒平", "r": [3.0, 4.5, 3.3, 2.0, 2.8, 4.5, 4.3]}, {"n": "木野 武", "r": [1.7, 4.0, 3.3, 1.5, 2.0, 3.0, 1.7]}, {"n": "櫻井秀樹", "r": [4.2, 3.0, 2.5, 4.0, 3.3, 4.5, 4.0]}, {"n": "山本 弘", "r": [2.3, 3.5, 1.8, 2.5, 2.3, 4.0, 3.3]}, {"n": "中田 康介", "r": [3.7, 3.0, 3.5, 4.0, 3.0, 4.0, 3.3]}], "rR": [39, 20, 19, 41, 36, 19, 12], "oR": 31, "oT": 51}, {"date": "2026/03/03", "name": "柳 萌々香", "role": "なし", "role_group": "その他", "branch": "", "dept": "", "radar": [2.2, 3.5, 3.3, 3.5, 3.3, 4.5, 5.0], "life": [60, 40, 0, 60], "perf": 80, "pre": 20, "risk": [6.5, 6.7, 7.0], "comment": "", "dAR": [3.43, 4.06, 3.02, 3.33, 3.44, 4.17, 3.81], "dAL": [53.33, 60.0, 48.89, 75.56], "cAR": [3.54, 4.07, 3.09, 2.94, 3.21, 4.2, 3.65], "cAL": [51.76, 66.27, 49.8, 74.51], "dT": 9, "dM": [{"n": "柳 萌々香", "r": [2.2, 3.5, 3.3, 3.5, 3.3, 4.5, 5.0]}, {"n": "マッグレガーエマ幸代", "r": [4.2, 4.0, 2.5, 3.5, 4.8, 5.0, 3.7]}, {"n": "近藤千瑳", "r": [3.8, 5.0, 3.3, 3.5, 4.3, 5.0, 4.0]}, {"n": "上薗 友博", "r": [3.8, 5.0, 2.5, 3.5, 3.0, 3.5, 4.0]}, {"n": "島林大地", "r": [2.5, 2.0, 3.0, 2.5, 2.5, 2.5, 2.3]}, {"n": "石水眞里", "r": [3.2, 3.5, 3.0, 3.5, 3.3, 3.5, 3.0]}, {"n": "村本 智子", "r": [4.2, 5.0, 3.3, 3.5, 3.5, 5.0, 5.0]}, {"n": "小坪貴博", "r": [4.5, 5.0, 3.8, 3.5, 4.0, 5.0, 5.0]}, {"n": "松村典泰", "r": [2.5, 3.5, 2.5, 3.0, 2.3, 3.5, 2.3]}], "rR": [49, 35, 20, 8, 23, 20, 1], "oR": 27, "oT": 51}, {"date": "2026/03/03", "name": "平川 孝", "role": "係長", "role_group": "係長", "branch": "", "dept": "", "radar": [3.5, 5.0, 3.5, 3.5, 4.0, 5.0, 4.7], "life": [100, 60, 80, 95], "perf": 95, "pre": 5, "risk": [1.5, 4.7, 2.7], "comment": "", "dAR": [3.27, 3.67, 2.93, 2.83, 2.93, 3.75, 3.72], "dAL": [50.0, 56.67, 50.0, 87.5], "cAR": [3.54, 4.07, 3.09, 2.94, 3.21, 4.2, 3.65], "cAL": [51.76, 66.27, 49.8, 74.51], "dT": 6, "dM": [{"n": "松野 浩世", "r": [3.3, 4.0, 3.0, 2.0, 2.8, 4.0, 3.3]}, {"n": "平川 孝", "r": [3.5, 5.0, 3.5, 3.5, 4.0, 5.0, 4.7]}, {"n": "大庭信子", "r": [1.2, 1.0, 1.0, 3.0, 1.3, 1.0, 2.3]}, {"n": "脇 穂菜美", "r": [4.2, 5.0, 4.3, 3.5, 3.0, 5.0, 4.7]}, {"n": "竜川忍", "r": [4.7, 5.0, 3.8, 4.0, 4.5, 5.0, 5.0]}, {"n": "野端 康裕", "r": [2.7, 2.0, 2.0, 1.0, 2.0, 2.5, 2.3]}], "rR": [28, 1, 13, 9, 8, 1, 9], "oR": 9, "oT": 51}, {"date": "2026/03/03", "name": "尾野貴史", "role": "主任", "role_group": "主任・副主任", "branch": "", "dept": "", "radar": [3.8, 5.0, 2.8, 2.5, 2.5, 5.0, 5.0], "life": [60, 80, 60, 80], "perf": 100, "pre": 0, "risk": [4.5, 5.0, 5.3], "comment": "", "dAR": [3.73, 4.38, 2.86, 2.62, 2.81, 4.42, 3.68], "dAL": [56.67, 66.67, 51.67, 74.58], "cAR": [3.54, 4.07, 3.09, 2.94, 3.21, 4.2, 3.65], "cAL": [51.76, 66.27, 49.8, 74.51], "dT": 12, "dM": [{"n": "尾野貴史", "r": [3.8, 5.0, 2.8, 2.5, 2.5, 5.0, 5.0]}, {"n": "外村 可菜子", "r": [4.5, 5.0, 3.3, 3.5, 3.3, 5.0, 5.0]}, {"n": "渡士瑞希", "r": [3.3, 3.5, 3.8, 3.0, 2.5, 3.5, 4.0]}, {"n": "濱口晃平", "r": [4.8, 5.0, 2.8, 2.5, 3.0, 5.0, 3.3]}, {"n": "吉澤恵以太", "r": [3.8, 4.0, 2.3, 3.5, 2.5, 4.5, 3.0]}, {"n": "藤本隆志", "r": [3.2, 4.0, 2.0, 3.0, 2.3, 3.0, 2.0]}, {"n": "高橋 友香", "r": [3.0, 4.5, 2.0, 1.0, 1.3, 4.5, 3.3]}, {"n": "碩優斗", "r": [3.7, 4.5, 3.8, 3.5, 3.5, 4.5, 4.0]}, {"n": "酒井美有", "r": [3.3, 5.0, 3.0, 2.0, 3.5, 5.0, 4.3]}, {"n": "大塚 佳子", "r": [3.8, 4.5, 3.0, 3.5, 3.5, 4.5, 3.7]}, {"n": "田村克也", "r": [3.8, 3.5, 2.5, 1.5, 2.0, 4.0, 3.3]}, {"n": "目黒 実香", "r": [3.7, 4.0, 3.0, 2.0, 3.8, 4.5, 3.3]}], "rR": [18, 2, 36, 36, 37, 2, 2], "oR": 18, "oT": 51}, {"date": "2026/03/03", "name": "大庭信子", "role": "係長", "role_group": "係長", "branch": "", "dept": "", "radar": [1.2, 1.0, 1.0, 3.0, 1.3, 1.0, 2.3], "life": [60, 40, 80, 55], "perf": 100, "pre": 0, "risk": [8.0, 4.7, 7.7], "comment": "", "dAR": [3.27, 3.67, 2.93, 2.83, 2.93, 3.75, 3.72], "dAL": [50.0, 56.67, 50.0, 87.5], "cAR": [3.54, 4.07, 3.09, 2.94, 3.21, 4.2, 3.65], "cAL": [51.76, 66.27, 49.8, 74.51], "dT": 6, "dM": [{"n": "松野 浩世", "r": [3.3, 4.0, 3.0, 2.0, 2.8, 4.0, 3.3]}, {"n": "平川 孝", "r": [3.5, 5.0, 3.5, 3.5, 4.0, 5.0, 4.7]}, {"n": "大庭信子", "r": [1.2, 1.0, 1.0, 3.0, 1.3, 1.0, 2.3]}, {"n": "脇 穂菜美", "r": [4.2, 5.0, 4.3, 3.5, 3.0, 5.0, 4.7]}, {"n": "竜川忍", "r": [4.7, 5.0, 3.8, 4.0, 4.5, 5.0, 5.0]}, {"n": "野端 康裕", "r": [2.7, 2.0, 2.0, 1.0, 2.0, 2.5, 2.3]}], "rR": [51, 51, 51, 26, 50, 51, 44], "oR": 51, "oT": 51}, {"date": "2026/03/03", "name": "山際 高則", "role": "開発企画部 部長", "role_group": "部長", "branch": "", "dept": "", "radar": [3.3, 5.0, 3.0, 1.0, 2.5, 4.0, 2.3], "life": [100, 80, 60, 85], "perf": 100, "pre": 0, "risk": [5.0, 3.3, 2.7], "comment": "", "dAR": [3.15, 3.75, 2.65, 1.25, 2.25, 3.25, 1.8], "dAL": [80.0, 80.0, 60.0, 75.0], "cAR": [3.54, 4.07, 3.09, 2.94, 3.21, 4.2, 3.65], "cAL": [51.76, 66.27, 49.8, 74.51], "dT": 2, "dM": [{"n": "山際 高則", "r": [3.3, 5.0, 3.0, 1.0, 2.5, 4.0, 2.3]}, {"n": "亀岡 豊", "r": [3.0, 2.5, 2.3, 1.5, 2.0, 2.5, 1.3]}], "rR": [32, 3, 27, 49, 38, 31, 45], "oR": 40, "oT": 51}, {"date": "2026/03/03", "name": "外村 可菜子", "role": "副主任", "role_group": "主任・副主任", "branch": "", "dept": "", "radar": [4.5, 5.0, 3.3, 3.5, 3.3, 5.0, 5.0], "life": [40, 60, 60, 85], "perf": 90, "pre": 10, "risk": [1.5, 3.7, 4.7], "comment": "", "dAR": [3.73, 4.38, 2.86, 2.62, 2.81, 4.42, 3.68], "dAL": [56.67, 66.67, 51.67, 74.58], "cAR": [3.54, 4.07, 3.09, 2.94, 3.21, 4.2, 3.65], "cAL": [51.76, 66.27, 49.8, 74.51], "dT": 12, "dM": [{"n": "尾野貴史", "r": [3.8, 5.0, 2.8, 2.5, 2.5, 5.0, 5.0]}, {"n": "外村 可菜子", "r": [4.5, 5.0, 3.3, 3.5, 3.3, 5.0, 5.0]}, {"n": "渡士瑞希", "r": [3.3, 3.5, 3.8, 3.0, 2.5, 3.5, 4.0]}, {"n": "濱口晃平", "r": [4.8, 5.0, 2.8, 2.5, 3.0, 5.0, 3.3]}, {"n": "吉澤恵以太", "r": [3.8, 4.0, 2.3, 3.5, 2.5, 4.5, 3.0]}, {"n": "藤本隆志", "r": [3.2, 4.0, 2.0, 3.0, 2.3, 3.0, 2.0]}, {"n": "高橋 友香", "r": [3.0, 4.5, 2.0, 1.0, 1.3, 4.5, 3.3]}, {"n": "碩優斗", "r": [3.7, 4.5, 3.8, 3.5, 3.5, 4.5, 4.0]}, {"n": "酒井美有", "r": [3.3, 5.0, 3.0, 2.0, 3.5, 5.0, 4.3]}, {"n": "大塚 佳子", "r": [3.8, 4.5, 3.0, 3.5, 3.5, 4.5, 3.7]}, {"n": "田村克也", "r": [3.8, 3.5, 2.5, 1.5, 2.0, 4.0, 3.3]}, {"n": "目黒 実香", "r": [3.7, 4.0, 3.0, 2.0, 3.8, 4.5, 3.3]}], "rR": [5, 4, 21, 10, 24, 3, 3], "oR": 7, "oT": 51}, {"date": "2026/03/03", "name": "脇 穂菜美", "role": "係長", "role_group": "係長", "branch": "", "dept": "", "radar": [4.2, 5.0, 4.3, 3.5, 3.0, 5.0, 4.7], "life": [20, 60, 0, 80], "perf": 60, "pre": 40, "risk": [1.5, 6.7, 6.0], "comment": "", "dAR": [3.27, 3.67, 2.93, 2.83, 2.93, 3.75, 3.72], "dAL": [50.0, 56.67, 50.0, 87.5], "cAR": [3.54, 4.07, 3.09, 2.94, 3.21, 4.2, 3.65], "cAL": [51.76, 66.27, 49.8, 74.51], "dT": 6, "dM": [{"n": "松野 浩世", "r": [3.3, 4.0, 3.0, 2.0, 2.8, 4.0, 3.3]}, {"n": "平川 孝", "r": [3.5, 5.0, 3.5, 3.5, 4.0, 5.0, 4.7]}, {"n": "大庭信子", "r": [1.2, 1.0, 1.0, 3.0, 1.3, 1.0, 2.3]}, {"n": "脇 穂菜美", "r": [4.2, 5.0, 4.3, 3.5, 3.0, 5.0, 4.7]}, {"n": "竜川忍", "r": [4.7, 5.0, 3.8, 4.0, 4.5, 5.0, 5.0]}, {"n": "野端 康裕", "r": [2.7, 2.0, 2.0, 1.0, 2.0, 2.5, 2.3]}], "rR": [10, 5, 1, 11, 29, 4, 10], "oR": 6, "oT": 51}, {"date": "2026/03/03", "name": "渡士瑞希", "role": "主任", "role_group": "主任・副主任", "branch": "", "dept": "", "radar": [3.3, 3.5, 3.8, 3.0, 2.5, 3.5, 4.0], "life": [100, 60, 60, 90], "perf": 65, "pre": 35, "risk": [6.5, 4.7, 2.3], "comment": "", "dAR": [3.73, 4.38, 2.86, 2.62, 2.81, 4.42, 3.68], "dAL": [56.67, 66.67, 51.67, 74.58], "cAR": [3.54, 4.07, 3.09, 2.94, 3.21, 4.2, 3.65], "cAL": [51.76, 66.27, 49.8, 74.51], "dT": 12, "dM": [{"n": "尾野貴史", "r": [3.8, 5.0, 2.8, 2.5, 2.5, 5.0, 5.0]}, {"n": "外村 可菜子", "r": [4.5, 5.0, 3.3, 3.5, 3.3, 5.0, 5.0]}, {"n": "渡士瑞希", "r": [3.3, 3.5, 3.8, 3.0, 2.5, 3.5, 4.0]}, {"n": "濱口晃平", "r": [4.8, 5.0, 2.8, 2.5, 3.0, 5.0, 3.3]}, {"n": "吉澤恵以太", "r": [3.8, 4.0, 2.3, 3.5, 2.5, 4.5, 3.0]}, {"n": "藤本隆志", "r": [3.2, 4.0, 2.0, 3.0, 2.3, 3.0, 2.0]}, {"n": "高橋 友香", "r": [3.0, 4.5, 2.0, 1.0, 1.3, 4.5, 3.3]}, {"n": "碩優斗", "r": [3.7, 4.5, 3.8, 3.5, 3.5, 4.5, 4.0]}, {"n": "酒井美有", "r": [3.3, 5.0, 3.0, 2.0, 3.5, 5.0, 4.3]}, {"n": "大塚 佳子", "r": [3.8, 4.5, 3.0, 3.5, 3.5, 4.5, 3.7]}, {"n": "田村克也", "r": [3.8, 3.5, 2.5, 1.5, 2.0, 4.0, 3.3]}, {"n": "目黒 実香", "r": [3.7, 4.0, 3.0, 2.0, 3.8, 4.5, 3.3]}], "rR": [33, 36, 4, 27, 39, 40, 16], "oR": 34, "oT": 51}, {"date": "2026/03/03", "name": "マッグレガーエマ幸代", "role": "なし", "role_group": "その他", "branch": "", "dept": "", "radar": [4.2, 4.0, 2.5, 3.5, 4.8, 5.0, 3.7], "life": [80, 60, 80, 85], "perf": 100, "pre": 0, "risk": [5.0, 4.3, 5.0], "comment": "", "dAR": [3.43, 4.06, 3.02, 3.33, 3.44, 4.17, 3.81], "dAL": [53.33, 60.0, 48.89, 75.56], "cAR": [3.54, 4.07, 3.09, 2.94, 3.21, 4.2, 3.65], "cAL": [51.76, 66.27, 49.8, 74.51], "dT": 9, "dM": [{"n": "柳 萌々香", "r": [2.2, 3.5, 3.3, 3.5, 3.3, 4.5, 5.0]}, {"n": "マッグレガーエマ幸代", "r": [4.2, 4.0, 2.5, 3.5, 4.8, 5.0, 3.7]}, {"n": "近藤千瑳", "r": [3.8, 5.0, 3.3, 3.5, 4.3, 5.0, 4.0]}, {"n": "上薗 友博", "r": [3.8, 5.0, 2.5, 3.5, 3.0, 3.5, 4.0]}, {"n": "島林大地", "r": [2.5, 2.0, 3.0, 2.5, 2.5, 2.5, 2.3]}, {"n": "石水眞里", "r": [3.2, 3.5, 3.0, 3.5, 3.3, 3.5, 3.0]}, {"n": "村本 智子", "r": [4.2, 5.0, 3.3, 3.5, 3.5, 5.0, 5.0]}, {"n": "小坪貴博", "r": [4.5, 5.0, 3.8, 3.5, 4.0, 5.0, 5.0]}, {"n": "松村典泰", "r": [2.5, 3.5, 2.5, 3.0, 2.3, 3.5, 2.3]}], "rR": [11, 28, 39, 12, 1, 5, 24], "oR": 15, "oT": 51}, {"date": "2026/03/03", "name": "濱口晃平", "role": "副主任", "role_group": "主任・副主任", "branch": "", "dept": "", "radar": [4.8, 5.0, 2.8, 2.5, 3.0, 5.0, 3.3], "life": [60, 80, 20, 75], "perf": 60, "pre": 40, "risk": [1.5, 5.7, 4.3], "comment": "", "dAR": [3.73, 4.38, 2.86, 2.62, 2.81, 4.42, 3.68], "dAL": [56.67, 66.67, 51.67, 74.58], "cAR": [3.54, 4.07, 3.09, 2.94, 3.21, 4.2, 3.65], "cAL": [51.76, 66.27, 49.8, 74.51], "dT": 12, "dM": [{"n": "尾野貴史", "r": [3.8, 5.0, 2.8, 2.5, 2.5, 5.0, 5.0]}, {"n": "外村 可菜子", "r": [4.5, 5.0, 3.3, 3.5, 3.3, 5.0, 5.0]}, {"n": "渡士瑞希", "r": [3.3, 3.5, 3.8, 3.0, 2.5, 3.5, 4.0]}, {"n": "濱口晃平", "r": [4.8, 5.0, 2.8, 2.5, 3.0, 5.0, 3.3]}, {"n": "吉澤恵以太", "r": [3.8, 4.0, 2.3, 3.5, 2.5, 4.5, 3.0]}, {"n": "藤本隆志", "r": [3.2, 4.0, 2.0, 3.0, 2.3, 3.0, 2.0]}, {"n": "高橋 友香", "r": [3.0, 4.5, 2.0, 1.0, 1.3, 4.5, 3.3]}, {"n": "碩優斗", "r": [3.7, 4.5, 3.8, 3.5, 3.5, 4.5, 4.0]}, {"n": "酒井美有", "r": [3.3, 5.0, 3.0, 2.0, 3.5, 5.0, 4.3]}, {"n": "大塚 佳子", "r": [3.8, 4.5, 3.0, 3.5, 3.5, 4.5, 3.7]}, {"n": "田村克也", "r": [3.8, 3.5, 2.5, 1.5, 2.0, 4.0, 3.3]}, {"n": "目黒 実香", "r": [3.7, 4.0, 3.0, 2.0, 3.8, 4.5, 3.3]}], "rR": [1, 6, 37, 37, 30, 6, 32], "oR": 20, "oT": 51}, {"date": "2026/03/03", "name": "吉澤恵以太", "role": "購買物流課 副主任", "role_group": "主任・副主任", "branch": "", "dept": "", "radar": [3.8, 4.0, 2.3, 3.5, 2.5, 4.5, 3.0], "life": [80, 60, 60, 65], "perf": 70, "pre": 30, "risk": [6.5, 6.7, 6.7], "comment": "", "dAR": [3.73, 4.38, 2.86, 2.62, 2.81, 4.42, 3.68], "dAL": [56.67, 66.67, 51.67, 74.58], "cAR": [3.54, 4.07, 3.09, 2.94, 3.21, 4.2, 3.65], "cAL": [51.76, 66.27, 49.8, 74.51], "dT": 12, "dM": [{"n": "尾野貴史", "r": [3.8, 5.0, 2.8, 2.5, 2.5, 5.0, 5.0]}, {"n": "外村 可菜子", "r": [4.5, 5.0, 3.3, 3.5, 3.3, 5.0, 5.0]}, {"n": "渡士瑞希", "r": [3.3, 3.5, 3.8, 3.0, 2.5, 3.5, 4.0]}, {"n": "濱口晃平", "r": [4.8, 5.0, 2.8, 2.5, 3.0, 5.0, 3.3]}, {"n": "吉澤恵以太", "r": [3.8, 4.0, 2.3, 3.5, 2.5, 4.5, 3.0]}, {"n": "藤本隆志", "r": [3.2, 4.0, 2.0, 3.0, 2.3, 3.0, 2.0]}, {"n": "高橋 友香", "r": [3.0, 4.5, 2.0, 1.0, 1.3, 4.5, 3.3]}, {"n": "碩優斗", "r": [3.7, 4.5, 3.8, 3.5, 3.5, 4.5, 4.0]}, {"n": "酒井美有", "r": [3.3, 5.0, 3.0, 2.0, 3.5, 5.0, 4.3]}, {"n": "大塚 佳子", "r": [3.8, 4.5, 3.0, 3.5, 3.5, 4.5, 3.7]}, {"n": "田村克也", "r": [3.8, 3.5, 2.5, 1.5, 2.0, 4.0, 3.3]}, {"n": "目黒 実香", "r": [3.7, 4.0, 3.0, 2.0, 3.8, 4.5, 3.3]}], "rR": [19, 29, 45, 13, 40, 21, 39], "oR": 35, "oT": 51}, {"date": "2026/03/03", "name": "藤本隆志", "role": "副主任", "role_group": "主任・副主任", "branch": "", "dept": "", "radar": [3.2, 4.0, 2.0, 3.0, 2.3, 3.0, 2.0], "life": [60, 100, 40, 70], "perf": 60, "pre": 40, "risk": [6.5, 5.7, 6.3], "comment": "", "dAR": [3.73, 4.38, 2.86, 2.62, 2.81, 4.42, 3.68], "dAL": [56.67, 66.67, 51.67, 74.58], "cAR": [3.54, 4.07, 3.09, 2.94, 3.21, 4.2, 3.65], "cAL": [51.76, 66.27, 49.8, 74.51], "dT": 12, "dM": [{"n": "尾野貴史", "r": [3.8, 5.0, 2.8, 2.5, 2.5, 5.0, 5.0]}, {"n": "外村 可菜子", "r": [4.5, 5.0, 3.3, 3.5, 3.3, 5.0, 5.0]}, {"n": "渡士瑞希", "r": [3.3, 3.5, 3.8, 3.0, 2.5, 3.5, 4.0]}, {"n": "濱口晃平", "r": [4.8, 5.0, 2.8, 2.5, 3.0, 5.0, 3.3]}, {"n": "吉澤恵以太", "r": [3.8, 4.0, 2.3, 3.5, 2.5, 4.5, 3.0]}, {"n": "藤本隆志", "r": [3.2, 4.0, 2.0, 3.0, 2.3, 3.0, 2.0]}, {"n": "高橋 友香", "r": [3.0, 4.5, 2.0, 1.0, 1.3, 4.5, 3.3]}, {"n": "碩優斗", "r": [3.7, 4.5, 3.8, 3.5, 3.5, 4.5, 4.0]}, {"n": "酒井美有", "r": [3.3, 5.0, 3.0, 2.0, 3.5, 5.0, 4.3]}, {"n": "大塚 佳子", "r": [3.8, 4.5, 3.0, 3.5, 3.5, 4.5, 3.7]}, {"n": "田村克也", "r": [3.8, 3.5, 2.5, 1.5, 2.0, 4.0, 3.3]}, {"n": "目黒 実香", "r": [3.7, 4.0, 3.0, 2.0, 3.8, 4.5, 3.3]}], "rR": [37, 30, 47, 28, 43, 45, 49], "oR": 46, "oT": 51}, {"date": "2026/03/03", "name": "木野 武", "role": "課長", "role_group": "課長・課長補佐", "branch": "", "dept": "", "radar": [1.7, 4.0, 3.3, 1.5, 2.0, 3.0, 1.7], "life": [80, 40, 60, 50], "perf": 70, "pre": 30, "risk": [6.5, 6.0, 5.0], "comment": "", "dAR": [2.98, 3.6, 2.88, 2.8, 2.68, 4.0, 3.32], "dAL": [72.0, 72.0, 48.0, 71.0], "cAR": [3.54, 4.07, 3.09, 2.94, 3.21, 4.2, 3.65], "cAL": [51.76, 66.27, 49.8, 74.51], "dT": 5, "dM": [{"n": "山本恒平", "r": [3.0, 4.5, 3.3, 2.0, 2.8, 4.5, 4.3]}, {"n": "木野 武", "r": [1.7, 4.0, 3.3, 1.5, 2.0, 3.0, 1.7]}, {"n": "櫻井秀樹", "r": [4.2, 3.0, 2.5, 4.0, 3.3, 4.5, 4.0]}, {"n": "山本 弘", "r": [2.3, 3.5, 1.8, 2.5, 2.3, 4.0, 3.3]}, {"n": "中田 康介", "r": [3.7, 3.0, 3.5, 4.0, 3.0, 4.0, 3.3]}], "rR": [50, 31, 22, 44, 46, 46, 50], "oR": 48, "oT": 51}, {"date": "2026/03/03", "name": "高橋 友香", "role": "副主任", "role_group": "主任・副主任", "branch": "", "dept": "", "radar": [3.0, 4.5, 2.0, 1.0, 1.3, 4.5, 3.3], "life": [80, 40, 100, 95], "perf": 70, "pre": 30, "risk": [6.0, 3.7, 2.7], "comment": "", "dAR": [3.73, 4.38, 2.86, 2.62, 2.81, 4.42, 3.68], "dAL": [56.67, 66.67, 51.67, 74.58], "cAR": [3.54, 4.07, 3.09, 2.94, 3.21, 4.2, 3.65], "cAL": [51.76, 66.27, 49.8, 74.51], "dT": 12, "dM": [{"n": "尾野貴史", "r": [3.8, 5.0, 2.8, 2.5, 2.5, 5.0, 5.0]}, {"n": "外村 可菜子", "r": [4.5, 5.0, 3.3, 3.5, 3.3, 5.0, 5.0]}, {"n": "渡士瑞希", "r": [3.3, 3.5, 3.8, 3.0, 2.5, 3.5, 4.0]}, {"n": "濱口晃平", "r": [4.8, 5.0, 2.8, 2.5, 3.0, 5.0, 3.3]}, {"n": "吉澤恵以太", "r": [3.8, 4.0, 2.3, 3.5, 2.5, 4.5, 3.0]}, {"n": "藤本隆志", "r": [3.2, 4.0, 2.0, 3.0, 2.3, 3.0, 2.0]}, {"n": "高橋 友香", "r": [3.0, 4.5, 2.0, 1.0, 1.3, 4.5, 3.3]}, {"n": "碩優斗", "r": [3.7, 4.5, 3.8, 3.5, 3.5, 4.5, 4.0]}, {"n": "酒井美有", "r": [3.3, 5.0, 3.0, 2.0, 3.5, 5.0, 4.3]}, {"n": "大塚 佳子", "r": [3.8, 4.5, 3.0, 3.5, 3.5, 4.5, 3.7]}, {"n": "田村克也", "r": [3.8, 3.5, 2.5, 1.5, 2.0, 4.0, 3.3]}, {"n": "目黒 実香", "r": [3.7, 4.0, 3.0, 2.0, 3.8, 4.5, 3.3]}], "rR": [40, 21, 48, 50, 51, 22, 33], "oR": 44, "oT": 51}, {"date": "2026/03/03", "name": "亀岡 豊", "role": "部長", "role_group": "部長", "branch": "", "dept": "", "radar": [3.0, 2.5, 2.3, 1.5, 2.0, 2.5, 1.3], "life": [60, 80, 60, 65], "perf": 100, "pre": 0, "risk": [7.0, 5.3, 5.7], "comment": "", "dAR": [3.15, 3.75, 2.65, 1.25, 2.25, 3.25, 1.8], "dAL": [80.0, 80.0, 60.0, 75.0], "cAR": [3.54, 4.07, 3.09, 2.94, 3.21, 4.2, 3.65], "cAL": [51.76, 66.27, 49.8, 74.51], "dT": 2, "dM": [{"n": "山際 高則", "r": [3.3, 5.0, 3.0, 1.0, 2.5, 4.0, 2.3]}, {"n": "亀岡 豊", "r": [3.0, 2.5, 2.3, 1.5, 2.0, 2.5, 1.3]}], "rR": [41, 46, 46, 45, 47, 47, 51], "oR": 49, "oT": 51}, {"date": "2026/03/03", "name": "碩優斗", "role": "副主任", "role_group": "主任・副主任", "branch": "", "dept": "", "radar": [3.7, 4.5, 3.8, 3.5, 3.5, 4.5, 4.0], "life": [80, 80, 80, 100], "perf": 85, "pre": 15, "risk": [2.0, 3.7, 2.7], "comment": "", "dAR": [3.73, 4.38, 2.86, 2.62, 2.81, 4.42, 3.68], "dAL": [56.67, 66.67, 51.67, 74.58], "cAR": [3.54, 4.07, 3.09, 2.94, 3.21, 4.2, 3.65], "cAL": [51.76, 66.27, 49.8, 74.51], "dT": 12, "dM": [{"n": "尾野貴史", "r": [3.8, 5.0, 2.8, 2.5, 2.5, 5.0, 5.0]}, {"n": "外村 可菜子", "r": [4.5, 5.0, 3.3, 3.5, 3.3, 5.0, 5.0]}, {"n": "渡士瑞希", "r": [3.3, 3.5, 3.8, 3.0, 2.5, 3.5, 4.0]}, {"n": "濱口晃平", "r": [4.8, 5.0, 2.8, 2.5, 3.0, 5.0, 3.3]}, {"n": "吉澤恵以太", "r": [3.8, 4.0, 2.3, 3.5, 2.5, 4.5, 3.0]}, {"n": "藤本隆志", "r": [3.2, 4.0, 2.0, 3.0, 2.3, 3.0, 2.0]}, {"n": "高橋 友香", "r": [3.0, 4.5, 2.0, 1.0, 1.3, 4.5, 3.3]}, {"n": "碩優斗", "r": [3.7, 4.5, 3.8, 3.5, 3.5, 4.5, 4.0]}, {"n": "酒井美有", "r": [3.3, 5.0, 3.0, 2.0, 3.5, 5.0, 4.3]}, {"n": "大塚 佳子", "r": [3.8, 4.5, 3.0, 3.5, 3.5, 4.5, 3.7]}, {"n": "田村克也", "r": [3.8, 3.5, 2.5, 1.5, 2.0, 4.0, 3.3]}, {"n": "目黒 実香", "r": [3.7, 4.0, 3.0, 2.0, 3.8, 4.5, 3.3]}], "rR": [24, 22, 5, 14, 17, 23, 17], "oR": 16, "oT": 51}, {"date": "2026/03/03", "name": "藤本真衣", "role": "品質管理", "role_group": "一般社員・技能職", "branch": "", "dept": "", "radar": [4.0, 5.0, 3.5, 3.0, 3.8, 5.0, 4.7], "life": [40, 40, 40, 90], "perf": 80, "pre": 20, "risk": [4.5, 3.7, 2.3], "comment": "", "dAR": [3.81, 4.07, 3.44, 3.23, 3.75, 4.37, 3.86], "dAL": [37.33, 70.67, 48.0, 70.0], "cAR": [3.54, 4.07, 3.09, 2.94, 3.21, 4.2, 3.65], "cAL": [51.76, 66.27, 49.8, 74.51], "dT": 15, "dM": [{"n": "藤本真衣", "r": [4.0, 5.0, 3.5, 3.0, 3.8, 5.0, 4.7]}, {"n": "早川 麻紀", "r": [2.7, 2.0, 3.5, 3.0, 3.8, 2.5, 2.7]}, {"n": "馬野直美", "r": [4.3, 5.0, 3.8, 4.5, 4.5, 5.0, 5.0]}, {"n": "白川麻美", "r": [4.0, 4.5, 3.0, 3.0, 3.8, 4.0, 3.7]}, {"n": "若井 美穂", "r": [4.7, 5.0, 4.0, 4.0, 4.5, 5.0, 5.0]}, {"n": "松川絹代", "r": [3.3, 4.0, 3.0, 3.0, 3.0, 5.0, 3.7]}, {"n": "髙橋 絵美", "r": [4.3, 5.0, 4.3, 4.0, 4.0, 4.5, 4.0]}, {"n": "中尾レイ子", "r": [4.2, 4.5, 3.3, 4.0, 3.0, 5.0, 4.3]}, {"n": "井上 真理子", "r": [3.7, 5.0, 3.8, 3.5, 4.0, 4.0, 2.7]}, {"n": "畑野 美佳", "r": [4.0, 2.5, 3.0, 1.5, 3.3, 4.0, 3.7]}, {"n": "竹内千紗", "r": [2.8, 3.0, 2.5, 3.5, 4.5, 4.0, 3.7]}, {"n": "前田 千遥", "r": [4.7, 4.0, 3.5, 1.5, 3.5, 5.0, 3.7]}, {"n": "中西優保", "r": [4.5, 4.5, 3.8, 3.5, 3.5, 5.0, 4.0]}, {"n": "國樹 彩乃", "r": [3.3, 3.5, 3.8, 3.5, 4.5, 3.5, 4.3]}, {"n": "榎木 陸人", "r": [2.7, 3.5, 2.8, 3.0, 2.5, 4.0, 2.7]}], "rR": [15, 7, 14, 29, 12, 7, 11], "oR": 10, "oT": 51}, {"date": "2026/03/03", "name": "櫻井秀樹", "role": "課長補佐", "role_group": "課長・課長補佐", "branch": "", "dept": "", "radar": [4.2, 3.0, 2.5, 4.0, 3.3, 4.5, 4.0], "life": [60, 80, 40, 100], "perf": 100, "pre": 0, "risk": [3.5, 5.3, 3.0], "comment": "", "dAR": [2.98, 3.6, 2.88, 2.8, 2.68, 4.0, 3.32], "dAL": [72.0, 72.0, 48.0, 71.0], "cAR": [3.54, 4.07, 3.09, 2.94, 3.21, 4.2, 3.65], "cAL": [51.76, 66.27, 49.8, 74.51], "dT": 5, "dM": [{"n": "山本恒平", "r": [3.0, 4.5, 3.3, 2.0, 2.8, 4.5, 4.3]}, {"n": "木野 武", "r": [1.7, 4.0, 3.3, 1.5, 2.0, 3.0, 1.7]}, {"n": "櫻井秀樹", "r": [4.2, 3.0, 2.5, 4.0, 3.3, 4.5, 4.0]}, {"n": "山本 弘", "r": [2.3, 3.5, 1.8, 2.5, 2.3, 4.0, 3.3]}, {"n": "中田 康介", "r": [3.7, 3.0, 3.5, 4.0, 3.0, 4.0, 3.3]}], "rR": [12, 43, 40, 2, 25, 24, 18], "oR": 26, "oT": 51}, {"date": "2026/03/03", "name": "竜川忍", "role": "係長", "role_group": "係長", "branch": "", "dept": "", "radar": [4.7, 5.0, 3.8, 4.0, 4.5, 5.0, 5.0], "life": [40, 40, 80, 95], "perf": 100, "pre": 0, "risk": [0.5, 4.0, 2.3], "comment": "", "dAR": [3.27, 3.67, 2.93, 2.83, 2.93, 3.75, 3.72], "dAL": [50.0, 56.67, 50.0, 87.5], "cAR": [3.54, 4.07, 3.09, 2.94, 3.21, 4.2, 3.65], "cAL": [51.76, 66.27, 49.8, 74.51], "dT": 6, "dM": [{"n": "松野 浩世", "r": [3.3, 4.0, 3.0, 2.0, 2.8, 4.0, 3.3]}, {"n": "平川 孝", "r": [3.5, 5.0, 3.5, 3.5, 4.0, 5.0, 4.7]}, {"n": "大庭信子", "r": [1.2, 1.0, 1.0, 3.0, 1.3, 1.0, 2.3]}, {"n": "脇 穂菜美", "r": [4.2, 5.0, 4.3, 3.5, 3.0, 5.0, 4.7]}, {"n": "竜川忍", "r": [4.7, 5.0, 3.8, 4.0, 4.5, 5.0, 5.0]}, {"n": "野端 康裕", "r": [2.7, 2.0, 2.0, 1.0, 2.0, 2.5, 2.3]}], "rR": [2, 8, 6, 3, 2, 8, 4], "oR": 3, "oT": 51}, {"date": "2026/03/03", "name": "早川 麻紀", "role": "技能職", "role_group": "一般社員・技能職", "branch": "", "dept": "", "radar": [2.7, 2.0, 3.5, 3.0, 3.8, 2.5, 2.7], "life": [60, 60, 40, 70], "perf": 100, "pre": 0, "risk": [4.0, 4.7, 5.7], "comment": "", "dAR": [3.81, 4.07, 3.44, 3.23, 3.75, 4.37, 3.86], "dAL": [37.33, 70.67, 48.0, 70.0], "cAR": [3.54, 4.07, 3.09, 2.94, 3.21, 4.2, 3.65], "cAL": [51.76, 66.27, 49.8, 74.51], "dT": 15, "dM": [{"n": "藤本真衣", "r": [4.0, 5.0, 3.5, 3.0, 3.8, 5.0, 4.7]}, {"n": "早川 麻紀", "r": [2.7, 2.0, 3.5, 3.0, 3.8, 2.5, 2.7]}, {"n": "馬野直美", "r": [4.3, 5.0, 3.8, 4.5, 4.5, 5.0, 5.0]}, {"n": "白川麻美", "r": [4.0, 4.5, 3.0, 3.0, 3.8, 4.0, 3.7]}, {"n": "若井 美穂", "r": [4.7, 5.0, 4.0, 4.0, 4.5, 5.0, 5.0]}, {"n": "松川絹代", "r": [3.3, 4.0, 3.0, 3.0, 3.0, 5.0, 3.7]}, {"n": "髙橋 絵美", "r": [4.3, 5.0, 4.3, 4.0, 4.0, 4.5, 4.0]}, {"n": "中尾レイ子", "r": [4.2, 4.5, 3.3, 4.0, 3.0, 5.0, 4.3]}, {"n": "井上 真理子", "r": [3.7, 5.0, 3.8, 3.5, 4.0, 4.0, 2.7]}, {"n": "畑野 美佳", "r": [4.0, 2.5, 3.0, 1.5, 3.3, 4.0, 3.7]}, {"n": "竹内千紗", "r": [2.8, 3.0, 2.5, 3.5, 4.5, 4.0, 3.7]}, {"n": "前田 千遥", "r": [4.7, 4.0, 3.5, 1.5, 3.5, 5.0, 3.7]}, {"n": "中西優保", "r": [4.5, 4.5, 3.8, 3.5, 3.5, 5.0, 4.0]}, {"n": "國樹 彩乃", "r": [3.3, 3.5, 3.8, 3.5, 4.5, 3.5, 4.3]}, {"n": "榎木 陸人", "r": [2.7, 3.5, 2.8, 3.0, 2.5, 4.0, 2.7]}], "rR": [43, 48, 15, 30, 13, 48, 41], "oR": 42, "oT": 51}, {"date": "2026/03/03", "name": "馬野直美", "role": "技能職", "role_group": "一般社員・技能職", "branch": "", "dept": "", "radar": [4.3, 5.0, 3.8, 4.5, 4.5, 5.0, 5.0], "life": [20, 100, 60, 50], "perf": 80, "pre": 20, "risk": [1.5, 5.0, 5.7], "comment": "", "dAR": [3.81, 4.07, 3.44, 3.23, 3.75, 4.37, 3.86], "dAL": [37.33, 70.67, 48.0, 70.0], "cAR": [3.54, 4.07, 3.09, 2.94, 3.21, 4.2, 3.65], "cAL": [51.76, 66.27, 49.8, 74.51], "dT": 15, "dM": [{"n": "藤本真衣", "r": [4.0, 5.0, 3.5, 3.0, 3.8, 5.0, 4.7]}, {"n": "早川 麻紀", "r": [2.7, 2.0, 3.5, 3.0, 3.8, 2.5, 2.7]}, {"n": "馬野直美", "r": [4.3, 5.0, 3.8, 4.5, 4.5, 5.0, 5.0]}, {"n": "白川麻美", "r": [4.0, 4.5, 3.0, 3.0, 3.8, 4.0, 3.7]}, {"n": "若井 美穂", "r": [4.7, 5.0, 4.0, 4.0, 4.5, 5.0, 5.0]}, {"n": "松川絹代", "r": [3.3, 4.0, 3.0, 3.0, 3.0, 5.0, 3.7]}, {"n": "髙橋 絵美", "r": [4.3, 5.0, 4.3, 4.0, 4.0, 4.5, 4.0]}, {"n": "中尾レイ子", "r": [4.2, 4.5, 3.3, 4.0, 3.0, 5.0, 4.3]}, {"n": "井上 真理子", "r": [3.7, 5.0, 3.8, 3.5, 4.0, 4.0, 2.7]}, {"n": "畑野 美佳", "r": [4.0, 2.5, 3.0, 1.5, 3.3, 4.0, 3.7]}, {"n": "竹内千紗", "r": [2.8, 3.0, 2.5, 3.5, 4.5, 4.0, 3.7]}, {"n": "前田 千遥", "r": [4.7, 4.0, 3.5, 1.5, 3.5, 5.0, 3.7]}, {"n": "中西優保", "r": [4.5, 4.5, 3.8, 3.5, 3.5, 5.0, 4.0]}, {"n": "國樹 彩乃", "r": [3.3, 3.5, 3.8, 3.5, 4.5, 3.5, 4.3]}, {"n": "榎木 陸人", "r": [2.7, 3.5, 2.8, 3.0, 2.5, 4.0, 2.7]}], "rR": [8, 9, 7, 1, 3, 9, 5], "oR": 2, "oT": 51}, {"date": "2026/03/03", "name": "酒井美有", "role": "副主任", "role_group": "主任・副主任", "branch": "", "dept": "", "radar": [3.3, 5.0, 3.0, 2.0, 3.5, 5.0, 4.3], "life": [20, 60, 20, 45], "perf": 70, "pre": 30, "risk": [3.5, 5.3, 6.3], "comment": "", "dAR": [3.73, 4.38, 2.86, 2.62, 2.81, 4.42, 3.68], "dAL": [56.67, 66.67, 51.67, 74.58], "cAR": [3.54, 4.07, 3.09, 2.94, 3.21, 4.2, 3.65], "cAL": [51.76, 66.27, 49.8, 74.51], "dT": 12, "dM": [{"n": "尾野貴史", "r": [3.8, 5.0, 2.8, 2.5, 2.5, 5.0, 5.0]}, {"n": "外村 可菜子", "r": [4.5, 5.0, 3.3, 3.5, 3.3, 5.0, 5.0]}, {"n": "渡士瑞希", "r": [3.3, 3.5, 3.8, 3.0, 2.5, 3.5, 4.0]}, {"n": "濱口晃平", "r": [4.8, 5.0, 2.8, 2.5, 3.0, 5.0, 3.3]}, {"n": "吉澤恵以太", "r": [3.8, 4.0, 2.3, 3.5, 2.5, 4.5, 3.0]}, {"n": "藤本隆志", "r": [3.2, 4.0, 2.0, 3.0, 2.3, 3.0, 2.0]}, {"n": "高橋 友香", "r": [3.0, 4.5, 2.0, 1.0, 1.3, 4.5, 3.3]}, {"n": "碩優斗", "r": [3.7, 4.5, 3.8, 3.5, 3.5, 4.5, 4.0]}, {"n": "酒井美有", "r": [3.3, 5.0, 3.0, 2.0, 3.5, 5.0, 4.3]}, {"n": "大塚 佳子", "r": [3.8, 4.5, 3.0, 3.5, 3.5, 4.5, 3.7]}, {"n": "田村克也", "r": [3.8, 3.5, 2.5, 1.5, 2.0, 4.0, 3.3]}, {"n": "目黒 実香", "r": [3.7, 4.0, 3.0, 2.0, 3.8, 4.5, 3.3]}], "rR": [34, 10, 28, 42, 18, 10, 13], "oR": 22, "oT": 51}, {"date": "2026/03/03", "name": "白川麻美", "role": "専門職", "role_group": "一般社員・技能職", "branch": "", "dept": "", "radar": [4.0, 4.5, 3.0, 3.0, 3.8, 4.0, 3.7], "life": [40, 40, 100, 100], "perf": 80, "pre": 20, "risk": [3.5, 4.7, 3.3], "comment": "", "dAR": [3.81, 4.07, 3.44, 3.23, 3.75, 4.37, 3.86], "dAL": [37.33, 70.67, 48.0, 70.0], "cAR": [3.54, 4.07, 3.09, 2.94, 3.21, 4.2, 3.65], "cAL": [51.76, 66.27, 49.8, 74.51], "dT": 15, "dM": [{"n": "藤本真衣", "r": [4.0, 5.0, 3.5, 3.0, 3.8, 5.0, 4.7]}, {"n": "早川 麻紀", "r": [2.7, 2.0, 3.5, 3.0, 3.8, 2.5, 2.7]}, {"n": "馬野直美", "r": [4.3, 5.0, 3.8, 4.5, 4.5, 5.0, 5.0]}, {"n": "白川麻美", "r": [4.0, 4.5, 3.0, 3.0, 3.8, 4.0, 3.7]}, {"n": "若井 美穂", "r": [4.7, 5.0, 4.0, 4.0, 4.5, 5.0, 5.0]}, {"n": "松川絹代", "r": [3.3, 4.0, 3.0, 3.0, 3.0, 5.0, 3.7]}, {"n": "髙橋 絵美", "r": [4.3, 5.0, 4.3, 4.0, 4.0, 4.5, 4.0]}, {"n": "中尾レイ子", "r": [4.2, 4.5, 3.3, 4.0, 3.0, 5.0, 4.3]}, {"n": "井上 真理子", "r": [3.7, 5.0, 3.8, 3.5, 4.0, 4.0, 2.7]}, {"n": "畑野 美佳", "r": [4.0, 2.5, 3.0, 1.5, 3.3, 4.0, 3.7]}, {"n": "竹内千紗", "r": [2.8, 3.0, 2.5, 3.5, 4.5, 4.0, 3.7]}, {"n": "前田 千遥", "r": [4.7, 4.0, 3.5, 1.5, 3.5, 5.0, 3.7]}, {"n": "中西優保", "r": [4.5, 4.5, 3.8, 3.5, 3.5, 5.0, 4.0]}, {"n": "國樹 彩乃", "r": [3.3, 3.5, 3.8, 3.5, 4.5, 3.5, 4.3]}, {"n": "榎木 陸人", "r": [2.7, 3.5, 2.8, 3.0, 2.5, 4.0, 2.7]}], "rR": [16, 23, 29, 31, 14, 32, 25], "oR": 24, "oT": 51}, {"date": "2026/03/03", "name": "大塚 佳子", "role": "主任", "role_group": "主任・副主任", "branch": "", "dept": "", "radar": [3.8, 4.5, 3.0, 3.5, 3.5, 4.5, 3.7], "life": [40, 40, 60, 70], "perf": 70, "pre": 30, "risk": [3.5, 5.3, 5.3], "comment": "", "dAR": [3.73, 4.38, 2.86, 2.62, 2.81, 4.42, 3.68], "dAL": [56.67, 66.67, 51.67, 74.58], "cAR": [3.54, 4.07, 3.09, 2.94, 3.21, 4.2, 3.65], "cAL": [51.76, 66.27, 49.8, 74.51], "dT": 12, "dM": [{"n": "尾野貴史", "r": [3.8, 5.0, 2.8, 2.5, 2.5, 5.0, 5.0]}, {"n": "外村 可菜子", "r": [4.5, 5.0, 3.3, 3.5, 3.3, 5.0, 5.0]}, {"n": "渡士瑞希", "r": [3.3, 3.5, 3.8, 3.0, 2.5, 3.5, 4.0]}, {"n": "濱口晃平", "r": [4.8, 5.0, 2.8, 2.5, 3.0, 5.0, 3.3]}, {"n": "吉澤恵以太", "r": [3.8, 4.0, 2.3, 3.5, 2.5, 4.5, 3.0]}, {"n": "藤本隆志", "r": [3.2, 4.0, 2.0, 3.0, 2.3, 3.0, 2.0]}, {"n": "高橋 友香", "r": [3.0, 4.5, 2.0, 1.0, 1.3, 4.5, 3.3]}, {"n": "碩優斗", "r": [3.7, 4.5, 3.8, 3.5, 3.5, 4.5, 4.0]}, {"n": "酒井美有", "r": [3.3, 5.0, 3.0, 2.0, 3.5, 5.0, 4.3]}, {"n": "大塚 佳子", "r": [3.8, 4.5, 3.0, 3.5, 3.5, 4.5, 3.7]}, {"n": "田村克也", "r": [3.8, 3.5, 2.5, 1.5, 2.0, 4.0, 3.3]}, {"n": "目黒 実香", "r": [3.7, 4.0, 3.0, 2.0, 3.8, 4.5, 3.3]}], "rR": [20, 24, 30, 15, 19, 25, 26], "oR": 19, "oT": 51}, {"date": "2026/03/03", "name": "田村克也", "role": "主任", "role_group": "主任・副主任", "branch": "", "dept": "", "radar": [3.8, 3.5, 2.5, 1.5, 2.0, 4.0, 3.3], "life": [40, 60, 20, 40], "perf": 40, "pre": 60, "risk": [6.5, 7.3, 7.7], "comment": "", "dAR": [3.73, 4.38, 2.86, 2.62, 2.81, 4.42, 3.68], "dAL": [56.67, 66.67, 51.67, 74.58], "cAR": [3.54, 4.07, 3.09, 2.94, 3.21, 4.2, 3.65], "cAL": [51.76, 66.27, 49.8, 74.51], "dT": 12, "dM": [{"n": "尾野貴史", "r": [3.8, 5.0, 2.8, 2.5, 2.5, 5.0, 5.0]}, {"n": "外村 可菜子", "r": [4.5, 5.0, 3.3, 3.5, 3.3, 5.0, 5.0]}, {"n": "渡士瑞希", "r": [3.3, 3.5, 3.8, 3.0, 2.5, 3.5, 4.0]}, {"n": "濱口晃平", "r": [4.8, 5.0, 2.8, 2.5, 3.0, 5.0, 3.3]}, {"n": "吉澤恵以太", "r": [3.8, 4.0, 2.3, 3.5, 2.5, 4.5, 3.0]}, {"n": "藤本隆志", "r": [3.2, 4.0, 2.0, 3.0, 2.3, 3.0, 2.0]}, {"n": "高橋 友香", "r": [3.0, 4.5, 2.0, 1.0, 1.3, 4.5, 3.3]}, {"n": "碩優斗", "r": [3.7, 4.5, 3.8, 3.5, 3.5, 4.5, 4.0]}, {"n": "酒井美有", "r": [3.3, 5.0, 3.0, 2.0, 3.5, 5.0, 4.3]}, {"n": "大塚 佳子", "r": [3.8, 4.5, 3.0, 3.5, 3.5, 4.5, 3.7]}, {"n": "田村克也", "r": [3.8, 3.5, 2.5, 1.5, 2.0, 4.0, 3.3]}, {"n": "目黒 実香", "r": [3.7, 4.0, 3.0, 2.0, 3.8, 4.5, 3.3]}], "rR": [21, 37, 41, 46, 48, 33, 34], "oR": 41, "oT": 51}, {"date": "2026/03/03", "name": "野端 康裕", "role": "係長", "role_group": "係長", "branch": "", "dept": "", "radar": [2.7, 2.0, 2.0, 1.0, 2.0, 2.5, 2.3], "life": [60, 60, 0, 100], "perf": 40, "pre": 60, "risk": [7.0, 7.3, 7.7], "comment": "", "dAR": [3.27, 3.67, 2.93, 2.83, 2.93, 3.75, 3.72], "dAL": [50.0, 56.67, 50.0, 87.5], "cAR": [3.54, 4.07, 3.09, 2.94, 3.21, 4.2, 3.65], "cAL": [51.76, 66.27, 49.8, 74.51], "dT": 6, "dM": [{"n": "松野 浩世", "r": [3.3, 4.0, 3.0, 2.0, 2.8, 4.0, 3.3]}, {"n": "平川 孝", "r": [3.5, 5.0, 3.5, 3.5, 4.0, 5.0, 4.7]}, {"n": "大庭信子", "r": [1.2, 1.0, 1.0, 3.0, 1.3, 1.0, 2.3]}, {"n": "脇 穂菜美", "r": [4.2, 5.0, 4.3, 3.5, 3.0, 5.0, 4.7]}, {"n": "竜川忍", "r": [4.7, 5.0, 3.8, 4.0, 4.5, 5.0, 5.0]}, {"n": "野端 康裕", "r": [2.7, 2.0, 2.0, 1.0, 2.0, 2.5, 2.3]}], "rR": [44, 49, 49, 51, 49, 49, 46], "oR": 50, "oT": 51}, {"date": "2026/03/03", "name": "近藤千瑳", "role": "なし", "role_group": "その他", "branch": "", "dept": "", "radar": [3.8, 5.0, 3.3, 3.5, 4.3, 5.0, 4.0], "life": [40, 80, 20, 75], "perf": 70, "pre": 30, "risk": [4.5, 5.7, 8.0], "comment": "", "dAR": [3.43, 4.06, 3.02, 3.33, 3.44, 4.17, 3.81], "dAL": [53.33, 60.0, 48.89, 75.56], "cAR": [3.54, 4.07, 3.09, 2.94, 3.21, 4.2, 3.65], "cAL": [51.76, 66.27, 49.8, 74.51], "dT": 9, "dM": [{"n": "柳 萌々香", "r": [2.2, 3.5, 3.3, 3.5, 3.3, 4.5, 5.0]}, {"n": "マッグレガーエマ幸代", "r": [4.2, 4.0, 2.5, 3.5, 4.8, 5.0, 3.7]}, {"n": "近藤千瑳", "r": [3.8, 5.0, 3.3, 3.5, 4.3, 5.0, 4.0]}, {"n": "上薗 友博", "r": [3.8, 5.0, 2.5, 3.5, 3.0, 3.5, 4.0]}, {"n": "島林大地", "r": [2.5, 2.0, 3.0, 2.5, 2.5, 2.5, 2.3]}, {"n": "石水眞里", "r": [3.2, 3.5, 3.0, 3.5, 3.3, 3.5, 3.0]}, {"n": "村本 智子", "r": [4.2, 5.0, 3.3, 3.5, 3.5, 5.0, 5.0]}, {"n": "小坪貴博", "r": [4.5, 5.0, 3.8, 3.5, 4.0, 5.0, 5.0]}, {"n": "松村典泰", "r": [2.5, 3.5, 2.5, 3.0, 2.3, 3.5, 2.3]}], "rR": [22, 11, 23, 16, 7, 11, 19], "oR": 11, "oT": 51}, {"date": "2026/03/03", "name": "若井 美穂", "role": "技能職", "role_group": "一般社員・技能職", "branch": "", "dept": "", "radar": [4.7, 5.0, 4.0, 4.0, 4.5, 5.0, 5.0], "life": [20, 80, 40, 90], "perf": 100, "pre": 0, "risk": [0.5, 4.0, 3.3], "comment": "", "dAR": [3.81, 4.07, 3.44, 3.23, 3.75, 4.37, 3.86], "dAL": [37.33, 70.67, 48.0, 70.0], "cAR": [3.54, 4.07, 3.09, 2.94, 3.21, 4.2, 3.65], "cAL": [51.76, 66.27, 49.8, 74.51], "dT": 15, "dM": [{"n": "藤本真衣", "r": [4.0, 5.0, 3.5, 3.0, 3.8, 5.0, 4.7]}, {"n": "早川 麻紀", "r": [2.7, 2.0, 3.5, 3.0, 3.8, 2.5, 2.7]}, {"n": "馬野直美", "r": [4.3, 5.0, 3.8, 4.5, 4.5, 5.0, 5.0]}, {"n": "白川麻美", "r": [4.0, 4.5, 3.0, 3.0, 3.8, 4.0, 3.7]}, {"n": "若井 美穂", "r": [4.7, 5.0, 4.0, 4.0, 4.5, 5.0, 5.0]}, {"n": "松川絹代", "r": [3.3, 4.0, 3.0, 3.0, 3.0, 5.0, 3.7]}, {"n": "髙橋 絵美", "r": [4.3, 5.0, 4.3, 4.0, 4.0, 4.5, 4.0]}, {"n": "中尾レイ子", "r": [4.2, 4.5, 3.3, 4.0, 3.0, 5.0, 4.3]}, {"n": "井上 真理子", "r": [3.7, 5.0, 3.8, 3.5, 4.0, 4.0, 2.7]}, {"n": "畑野 美佳", "r": [4.0, 2.5, 3.0, 1.5, 3.3, 4.0, 3.7]}, {"n": "竹内千紗", "r": [2.8, 3.0, 2.5, 3.5, 4.5, 4.0, 3.7]}, {"n": "前田 千遥", "r": [4.7, 4.0, 3.5, 1.5, 3.5, 5.0, 3.7]}, {"n": "中西優保", "r": [4.5, 4.5, 3.8, 3.5, 3.5, 5.0, 4.0]}, {"n": "國樹 彩乃", "r": [3.3, 3.5, 3.8, 3.5, 4.5, 3.5, 4.3]}, {"n": "榎木 陸人", "r": [2.7, 3.5, 2.8, 3.0, 2.5, 4.0, 2.7]}], "rR": [3, 12, 3, 4, 4, 12, 6], "oR": 1, "oT": 51}, {"date": "2026/03/03", "name": "目黒 実香", "role": "主任", "role_group": "主任・副主任", "branch": "", "dept": "", "radar": [3.7, 4.0, 3.0, 2.0, 3.8, 4.5, 3.3], "life": [20, 80, 40, 80], "perf": 95, "pre": 5, "risk": [6.5, 6.7, 5.7], "comment": "", "dAR": [3.73, 4.38, 2.86, 2.62, 2.81, 4.42, 3.68], "dAL": [56.67, 66.67, 51.67, 74.58], "cAR": [3.54, 4.07, 3.09, 2.94, 3.21, 4.2, 3.65], "cAL": [51.76, 66.27, 49.8, 74.51], "dT": 12, "dM": [{"n": "尾野貴史", "r": [3.8, 5.0, 2.8, 2.5, 2.5, 5.0, 5.0]}, {"n": "外村 可菜子", "r": [4.5, 5.0, 3.3, 3.5, 3.3, 5.0, 5.0]}, {"n": "渡士瑞希", "r": [3.3, 3.5, 3.8, 3.0, 2.5, 3.5, 4.0]}, {"n": "濱口晃平", "r": [4.8, 5.0, 2.8, 2.5, 3.0, 5.0, 3.3]}, {"n": "吉澤恵以太", "r": [3.8, 4.0, 2.3, 3.5, 2.5, 4.5, 3.0]}, {"n": "藤本隆志", "r": [3.2, 4.0, 2.0, 3.0, 2.3, 3.0, 2.0]}, {"n": "高橋 友香", "r": [3.0, 4.5, 2.0, 1.0, 1.3, 4.5, 3.3]}, {"n": "碩優斗", "r": [3.7, 4.5, 3.8, 3.5, 3.5, 4.5, 4.0]}, {"n": "酒井美有", "r": [3.3, 5.0, 3.0, 2.0, 3.5, 5.0, 4.3]}, {"n": "大塚 佳子", "r": [3.8, 4.5, 3.0, 3.5, 3.5, 4.5, 3.7]}, {"n": "田村克也", "r": [3.8, 3.5, 2.5, 1.5, 2.0, 4.0, 3.3]}, {"n": "目黒 実香", "r": [3.7, 4.0, 3.0, 2.0, 3.8, 4.5, 3.3]}], "rR": [25, 32, 31, 43, 15, 26, 35], "oR": 32, "oT": 51}, {"date": "2026/03/03", "name": "上薗 友博", "role": "なし", "role_group": "その他", "branch": "", "dept": "", "radar": [3.8, 5.0, 2.5, 3.5, 3.0, 3.5, 4.0], "life": [100, 40, 100, 75], "perf": 60, "pre": 40, "risk": [5.0, 4.7, 2.3], "comment": "", "dAR": [3.43, 4.06, 3.02, 3.33, 3.44, 4.17, 3.81], "dAL": [53.33, 60.0, 48.89, 75.56], "cAR": [3.54, 4.07, 3.09, 2.94, 3.21, 4.2, 3.65], "cAL": [51.76, 66.27, 49.8, 74.51], "dT": 9, "dM": [{"n": "柳 萌々香", "r": [2.2, 3.5, 3.3, 3.5, 3.3, 4.5, 5.0]}, {"n": "マッグレガーエマ幸代", "r": [4.2, 4.0, 2.5, 3.5, 4.8, 5.0, 3.7]}, {"n": "近藤千瑳", "r": [3.8, 5.0, 3.3, 3.5, 4.3, 5.0, 4.0]}, {"n": "上薗 友博", "r": [3.8, 5.0, 2.5, 3.5, 3.0, 3.5, 4.0]}, {"n": "島林大地", "r": [2.5, 2.0, 3.0, 2.5, 2.5, 2.5, 2.3]}, {"n": "石水眞里", "r": [3.2, 3.5, 3.0, 3.5, 3.3, 3.5, 3.0]}, {"n": "村本 智子", "r": [4.2, 5.0, 3.3, 3.5, 3.5, 5.0, 5.0]}, {"n": "小坪貴博", "r": [4.5, 5.0, 3.8, 3.5, 4.0, 5.0, 5.0]}, {"n": "松村典泰", "r": [2.5, 3.5, 2.5, 3.0, 2.3, 3.5, 2.3]}], "rR": [23, 13, 42, 17, 31, 41, 20], "oR": 28, "oT": 51}, {"date": "2026/03/03", "name": "松川絹代", "role": "当番", "role_group": "一般社員・技能職", "branch": "", "dept": "", "radar": [3.3, 4.0, 3.0, 3.0, 3.0, 5.0, 3.7], "life": [20, 80, 80, 85], "perf": 70, "pre": 30, "risk": [6.5, 4.7, 2.7], "comment": "", "dAR": [3.81, 4.07, 3.44, 3.23, 3.75, 4.37, 3.86], "dAL": [37.33, 70.67, 48.0, 70.0], "cAR": [3.54, 4.07, 3.09, 2.94, 3.21, 4.2, 3.65], "cAL": [51.76, 66.27, 49.8, 74.51], "dT": 15, "dM": [{"n": "藤本真衣", "r": [4.0, 5.0, 3.5, 3.0, 3.8, 5.0, 4.7]}, {"n": "早川 麻紀", "r": [2.7, 2.0, 3.5, 3.0, 3.8, 2.5, 2.7]}, {"n": "馬野直美", "r": [4.3, 5.0, 3.8, 4.5, 4.5, 5.0, 5.0]}, {"n": "白川麻美", "r": [4.0, 4.5, 3.0, 3.0, 3.8, 4.0, 3.7]}, {"n": "若井 美穂", "r": [4.7, 5.0, 4.0, 4.0, 4.5, 5.0, 5.0]}, {"n": "松川絹代", "r": [3.3, 4.0, 3.0, 3.0, 3.0, 5.0, 3.7]}, {"n": "髙橋 絵美", "r": [4.3, 5.0, 4.3, 4.0, 4.0, 4.5, 4.0]}, {"n": "中尾レイ子", "r": [4.2, 4.5, 3.3, 4.0, 3.0, 5.0, 4.3]}, {"n": "井上 真理子", "r": [3.7, 5.0, 3.8, 3.5, 4.0, 4.0, 2.7]}, {"n": "畑野 美佳", "r": [4.0, 2.5, 3.0, 1.5, 3.3, 4.0, 3.7]}, {"n": "竹内千紗", "r": [2.8, 3.0, 2.5, 3.5, 4.5, 4.0, 3.7]}, {"n": "前田 千遥", "r": [4.7, 4.0, 3.5, 1.5, 3.5, 5.0, 3.7]}, {"n": "中西優保", "r": [4.5, 4.5, 3.8, 3.5, 3.5, 5.0, 4.0]}, {"n": "國樹 彩乃", "r": [3.3, 3.5, 3.8, 3.5, 4.5, 3.5, 4.3]}, {"n": "榎木 陸人", "r": [2.7, 3.5, 2.8, 3.0, 2.5, 4.0, 2.7]}], "rR": [35, 33, 32, 32, 32, 13, 27], "oR": 29, "oT": 51}, {"date": "2026/03/03", "name": "島林大地", "role": "無", "role_group": "その他", "branch": "", "dept": "", "radar": [2.5, 2.0, 3.0, 2.5, 2.5, 2.5, 2.3], "life": [60, 60, 20, 60], "perf": 80, "pre": 20, "risk": [6.5, 5.3, 6.0], "comment": "", "dAR": [3.43, 4.06, 3.02, 3.33, 3.44, 4.17, 3.81], "dAL": [53.33, 60.0, 48.89, 75.56], "cAR": [3.54, 4.07, 3.09, 2.94, 3.21, 4.2, 3.65], "cAL": [51.76, 66.27, 49.8, 74.51], "dT": 9, "dM": [{"n": "柳 萌々香", "r": [2.2, 3.5, 3.3, 3.5, 3.3, 4.5, 5.0]}, {"n": "マッグレガーエマ幸代", "r": [4.2, 4.0, 2.5, 3.5, 4.8, 5.0, 3.7]}, {"n": "近藤千瑳", "r": [3.8, 5.0, 3.3, 3.5, 4.3, 5.0, 4.0]}, {"n": "上薗 友博", "r": [3.8, 5.0, 2.5, 3.5, 3.0, 3.5, 4.0]}, {"n": "島林大地", "r": [2.5, 2.0, 3.0, 2.5, 2.5, 2.5, 2.3]}, {"n": "石水眞里", "r": [3.2, 3.5, 3.0, 3.5, 3.3, 3.5, 3.0]}, {"n": "村本 智子", "r": [4.2, 5.0, 3.3, 3.5, 3.5, 5.0, 5.0]}, {"n": "小坪貴博", "r": [4.5, 5.0, 3.8, 3.5, 4.0, 5.0, 5.0]}, {"n": "松村典泰", "r": [2.5, 3.5, 2.5, 3.0, 2.3, 3.5, 2.3]}], "rR": [46, 50, 33, 38, 41, 50, 47], "oR": 47, "oT": 51}, {"date": "2026/03/03", "name": "石水眞里", "role": "なし", "role_group": "その他", "branch": "", "dept": "", "radar": [3.2, 3.5, 3.0, 3.5, 3.3, 3.5, 3.0], "life": [20, 60, 100, 95], "perf": 70, "pre": 30, "risk": [6.5, 3.3, 3.0], "comment": "", "dAR": [3.43, 4.06, 3.02, 3.33, 3.44, 4.17, 3.81], "dAL": [53.33, 60.0, 48.89, 75.56], "cAR": [3.54, 4.07, 3.09, 2.94, 3.21, 4.2, 3.65], "cAL": [51.76, 66.27, 49.8, 74.51], "dT": 9, "dM": [{"n": "柳 萌々香", "r": [2.2, 3.5, 3.3, 3.5, 3.3, 4.5, 5.0]}, {"n": "マッグレガーエマ幸代", "r": [4.2, 4.0, 2.5, 3.5, 4.8, 5.0, 3.7]}, {"n": "近藤千瑳", "r": [3.8, 5.0, 3.3, 3.5, 4.3, 5.0, 4.0]}, {"n": "上薗 友博", "r": [3.8, 5.0, 2.5, 3.5, 3.0, 3.5, 4.0]}, {"n": "島林大地", "r": [2.5, 2.0, 3.0, 2.5, 2.5, 2.5, 2.3]}, {"n": "石水眞里", "r": [3.2, 3.5, 3.0, 3.5, 3.3, 3.5, 3.0]}, {"n": "村本 智子", "r": [4.2, 5.0, 3.3, 3.5, 3.5, 5.0, 5.0]}, {"n": "小坪貴博", "r": [4.5, 5.0, 3.8, 3.5, 4.0, 5.0, 5.0]}, {"n": "松村典泰", "r": [2.5, 3.5, 2.5, 3.0, 2.3, 3.5, 2.3]}], "rR": [38, 38, 34, 18, 26, 42, 40], "oR": 36, "oT": 51}, {"date": "2026/03/03", "name": "髙橋 絵美", "role": "技能職", "role_group": "一般社員・技能職", "branch": "", "dept": "", "radar": [4.3, 5.0, 4.3, 4.0, 4.0, 4.5, 4.0], "life": [60, 100, 40, 55], "perf": 90, "pre": 10, "risk": [1.5, 5.3, 6.7], "comment": "", "dAR": [3.81, 4.07, 3.44, 3.23, 3.75, 4.37, 3.86], "dAL": [37.33, 70.67, 48.0, 70.0], "cAR": [3.54, 4.07, 3.09, 2.94, 3.21, 4.2, 3.65], "cAL": [51.76, 66.27, 49.8, 74.51], "dT": 15, "dM": [{"n": "藤本真衣", "r": [4.0, 5.0, 3.5, 3.0, 3.8, 5.0, 4.7]}, {"n": "早川 麻紀", "r": [2.7, 2.0, 3.5, 3.0, 3.8, 2.5, 2.7]}, {"n": "馬野直美", "r": [4.3, 5.0, 3.8, 4.5, 4.5, 5.0, 5.0]}, {"n": "白川麻美", "r": [4.0, 4.5, 3.0, 3.0, 3.8, 4.0, 3.7]}, {"n": "若井 美穂", "r": [4.7, 5.0, 4.0, 4.0, 4.5, 5.0, 5.0]}, {"n": "松川絹代", "r": [3.3, 4.0, 3.0, 3.0, 3.0, 5.0, 3.7]}, {"n": "髙橋 絵美", "r": [4.3, 5.0, 4.3, 4.0, 4.0, 4.5, 4.0]}, {"n": "中尾レイ子", "r": [4.2, 4.5, 3.3, 4.0, 3.0, 5.0, 4.3]}, {"n": "井上 真理子", "r": [3.7, 5.0, 3.8, 3.5, 4.0, 4.0, 2.7]}, {"n": "畑野 美佳", "r": [4.0, 2.5, 3.0, 1.5, 3.3, 4.0, 3.7]}, {"n": "竹内千紗", "r": [2.8, 3.0, 2.5, 3.5, 4.5, 4.0, 3.7]}, {"n": "前田 千遥", "r": [4.7, 4.0, 3.5, 1.5, 3.5, 5.0, 3.7]}, {"n": "中西優保", "r": [4.5, 4.5, 3.8, 3.5, 3.5, 5.0, 4.0]}, {"n": "國樹 彩乃", "r": [3.3, 3.5, 3.8, 3.5, 4.5, 3.5, 4.3]}, {"n": "榎木 陸人", "r": [2.7, 3.5, 2.8, 3.0, 2.5, 4.0, 2.7]}], "rR": [9, 14, 2, 5, 9, 27, 21], "oR": 5, "oT": 51}, {"date": "2026/03/03", "name": "中尾レイ子", "role": "技能職", "role_group": "一般社員・技能職", "branch": "", "dept": "", "radar": [4.2, 4.5, 3.3, 4.0, 3.0, 5.0, 4.3], "life": [40, 60, 60, 70], "perf": 70, "pre": 30, "risk": [2.0, 4.3, 6.0], "comment": "", "dAR": [3.81, 4.07, 3.44, 3.23, 3.75, 4.37, 3.86], "dAL": [37.33, 70.67, 48.0, 70.0], "cAR": [3.54, 4.07, 3.09, 2.94, 3.21, 4.2, 3.65], "cAL": [51.76, 66.27, 49.8, 74.51], "dT": 15, "dM": [{"n": "藤本真衣", "r": [4.0, 5.0, 3.5, 3.0, 3.8, 5.0, 4.7]}, {"n": "早川 麻紀", "r": [2.7, 2.0, 3.5, 3.0, 3.8, 2.5, 2.7]}, {"n": "馬野直美", "r": [4.3, 5.0, 3.8, 4.5, 4.5, 5.0, 5.0]}, {"n": "白川麻美", "r": [4.0, 4.5, 3.0, 3.0, 3.8, 4.0, 3.7]}, {"n": "若井 美穂", "r": [4.7, 5.0, 4.0, 4.0, 4.5, 5.0, 5.0]}, {"n": "松川絹代", "r": [3.3, 4.0, 3.0, 3.0, 3.0, 5.0, 3.7]}, {"n": "髙橋 絵美", "r": [4.3, 5.0, 4.3, 4.0, 4.0, 4.5, 4.0]}, {"n": "中尾レイ子", "r": [4.2, 4.5, 3.3, 4.0, 3.0, 5.0, 4.3]}, {"n": "井上 真理子", "r": [3.7, 5.0, 3.8, 3.5, 4.0, 4.0, 2.7]}, {"n": "畑野 美佳", "r": [4.0, 2.5, 3.0, 1.5, 3.3, 4.0, 3.7]}, {"n": "竹内千紗", "r": [2.8, 3.0, 2.5, 3.5, 4.5, 4.0, 3.7]}, {"n": "前田 千遥", "r": [4.7, 4.0, 3.5, 1.5, 3.5, 5.0, 3.7]}, {"n": "中西優保", "r": [4.5, 4.5, 3.8, 3.5, 3.5, 5.0, 4.0]}, {"n": "國樹 彩乃", "r": [3.3, 3.5, 3.8, 3.5, 4.5, 3.5, 4.3]}, {"n": "榎木 陸人", "r": [2.7, 3.5, 2.8, 3.0, 2.5, 4.0, 2.7]}], "rR": [13, 25, 24, 6, 33, 14, 14], "oR": 13, "oT": 51}, {"date": "2026/03/03", "name": "井上 真理子", "role": "技能職", "role_group": "一般社員・技能職", "branch": "", "dept": "", "radar": [3.7, 5.0, 3.8, 3.5, 4.0, 4.0, 2.7], "life": [40, 60, 40, 60], "perf": 80, "pre": 20, "risk": [3.5, 6.7, 6.0], "comment": "", "dAR": [3.81, 4.07, 3.44, 3.23, 3.75, 4.37, 3.86], "dAL": [37.33, 70.67, 48.0, 70.0], "cAR": [3.54, 4.07, 3.09, 2.94, 3.21, 4.2, 3.65], "cAL": [51.76, 66.27, 49.8, 74.51], "dT": 15, "dM": [{"n": "藤本真衣", "r": [4.0, 5.0, 3.5, 3.0, 3.8, 5.0, 4.7]}, {"n": "早川 麻紀", "r": [2.7, 2.0, 3.5, 3.0, 3.8, 2.5, 2.7]}, {"n": "馬野直美", "r": [4.3, 5.0, 3.8, 4.5, 4.5, 5.0, 5.0]}, {"n": "白川麻美", "r": [4.0, 4.5, 3.0, 3.0, 3.8, 4.0, 3.7]}, {"n": "若井 美穂", "r": [4.7, 5.0, 4.0, 4.0, 4.5, 5.0, 5.0]}, {"n": "松川絹代", "r": [3.3, 4.0, 3.0, 3.0, 3.0, 5.0, 3.7]}, {"n": "髙橋 絵美", "r": [4.3, 5.0, 4.3, 4.0, 4.0, 4.5, 4.0]}, {"n": "中尾レイ子", "r": [4.2, 4.5, 3.3, 4.0, 3.0, 5.0, 4.3]}, {"n": "井上 真理子", "r": [3.7, 5.0, 3.8, 3.5, 4.0, 4.0, 2.7]}, {"n": "畑野 美佳", "r": [4.0, 2.5, 3.0, 1.5, 3.3, 4.0, 3.7]}, {"n": "竹内千紗", "r": [2.8, 3.0, 2.5, 3.5, 4.5, 4.0, 3.7]}, {"n": "前田 千遥", "r": [4.7, 4.0, 3.5, 1.5, 3.5, 5.0, 3.7]}, {"n": "中西優保", "r": [4.5, 4.5, 3.8, 3.5, 3.5, 5.0, 4.0]}, {"n": "國樹 彩乃", "r": [3.3, 3.5, 3.8, 3.5, 4.5, 3.5, 4.3]}, {"n": "榎木 陸人", "r": [2.7, 3.5, 2.8, 3.0, 2.5, 4.0, 2.7]}], "rR": [26, 15, 8, 19, 10, 34, 42], "oR": 17, "oT": 51}, {"date": "2026/03/03", "name": "畑野 美佳", "role": "技術職", "role_group": "一般社員・技能職", "branch": "", "dept": "", "radar": [4.0, 2.5, 3.0, 1.5, 3.3, 4.0, 3.7], "life": [20, 40, 40, 55], "perf": 80, "pre": 20, "risk": [6.5, 5.3, 7.7], "comment": "", "dAR": [3.81, 4.07, 3.44, 3.23, 3.75, 4.37, 3.86], "dAL": [37.33, 70.67, 48.0, 70.0], "cAR": [3.54, 4.07, 3.09, 2.94, 3.21, 4.2, 3.65], "cAL": [51.76, 66.27, 49.8, 74.51], "dT": 15, "dM": [{"n": "藤本真衣", "r": [4.0, 5.0, 3.5, 3.0, 3.8, 5.0, 4.7]}, {"n": "早川 麻紀", "r": [2.7, 2.0, 3.5, 3.0, 3.8, 2.5, 2.7]}, {"n": "馬野直美", "r": [4.3, 5.0, 3.8, 4.5, 4.5, 5.0, 5.0]}, {"n": "白川麻美", "r": [4.0, 4.5, 3.0, 3.0, 3.8, 4.0, 3.7]}, {"n": "若井 美穂", "r": [4.7, 5.0, 4.0, 4.0, 4.5, 5.0, 5.0]}, {"n": "松川絹代", "r": [3.3, 4.0, 3.0, 3.0, 3.0, 5.0, 3.7]}, {"n": "髙橋 絵美", "r": [4.3, 5.0, 4.3, 4.0, 4.0, 4.5, 4.0]}, {"n": "中尾レイ子", "r": [4.2, 4.5, 3.3, 4.0, 3.0, 5.0, 4.3]}, {"n": "井上 真理子", "r": [3.7, 5.0, 3.8, 3.5, 4.0, 4.0, 2.7]}, {"n": "畑野 美佳", "r": [4.0, 2.5, 3.0, 1.5, 3.3, 4.0, 3.7]}, {"n": "竹内千紗", "r": [2.8, 3.0, 2.5, 3.5, 4.5, 4.0, 3.7]}, {"n": "前田 千遥", "r": [4.7, 4.0, 3.5, 1.5, 3.5, 5.0, 3.7]}, {"n": "中西優保", "r": [4.5, 4.5, 3.8, 3.5, 3.5, 5.0, 4.0]}, {"n": "國樹 彩乃", "r": [3.3, 3.5, 3.8, 3.5, 4.5, 3.5, 4.3]}, {"n": "榎木 陸人", "r": [2.7, 3.5, 2.8, 3.0, 2.5, 4.0, 2.7]}], "rR": [17, 47, 35, 47, 27, 35, 28], "oR": 38, "oT": 51}, {"date": "2026/03/03", "name": "竹内千紗", "role": "社員", "role_group": "一般社員・技能職", "branch": "", "dept": "", "radar": [2.8, 3.0, 2.5, 3.5, 4.5, 4.0, 3.7], "life": [60, 80, 20, 60], "perf": 100, "pre": 0, "risk": [6.5, 5.3, 7.0], "comment": "", "dAR": [3.81, 4.07, 3.44, 3.23, 3.75, 4.37, 3.86], "dAL": [37.33, 70.67, 48.0, 70.0], "cAR": [3.54, 4.07, 3.09, 2.94, 3.21, 4.2, 3.65], "cAL": [51.76, 66.27, 49.8, 74.51], "dT": 15, "dM": [{"n": "藤本真衣", "r": [4.0, 5.0, 3.5, 3.0, 3.8, 5.0, 4.7]}, {"n": "早川 麻紀", "r": [2.7, 2.0, 3.5, 3.0, 3.8, 2.5, 2.7]}, {"n": "馬野直美", "r": [4.3, 5.0, 3.8, 4.5, 4.5, 5.0, 5.0]}, {"n": "白川麻美", "r": [4.0, 4.5, 3.0, 3.0, 3.8, 4.0, 3.7]}, {"n": "若井 美穂", "r": [4.7, 5.0, 4.0, 4.0, 4.5, 5.0, 5.0]}, {"n": "松川絹代", "r": [3.3, 4.0, 3.0, 3.0, 3.0, 5.0, 3.7]}, {"n": "髙橋 絵美", "r": [4.3, 5.0, 4.3, 4.0, 4.0, 4.5, 4.0]}, {"n": "中尾レイ子", "r": [4.2, 4.5, 3.3, 4.0, 3.0, 5.0, 4.3]}, {"n": "井上 真理子", "r": [3.7, 5.0, 3.8, 3.5, 4.0, 4.0, 2.7]}, {"n": "畑野 美佳", "r": [4.0, 2.5, 3.0, 1.5, 3.3, 4.0, 3.7]}, {"n": "竹内千紗", "r": [2.8, 3.0, 2.5, 3.5, 4.5, 4.0, 3.7]}, {"n": "前田 千遥", "r": [4.7, 4.0, 3.5, 1.5, 3.5, 5.0, 3.7]}, {"n": "中西優保", "r": [4.5, 4.5, 3.8, 3.5, 3.5, 5.0, 4.0]}, {"n": "國樹 彩乃", "r": [3.3, 3.5, 3.8, 3.5, 4.5, 3.5, 4.3]}, {"n": "榎木 陸人", "r": [2.7, 3.5, 2.8, 3.0, 2.5, 4.0, 2.7]}], "rR": [42, 44, 43, 20, 5, 36, 29], "oR": 33, "oT": 51}, {"date": "2026/03/03", "name": "村本 智子", "role": "無し", "role_group": "その他", "branch": "", "dept": "", "radar": [4.2, 5.0, 3.3, 3.5, 3.5, 5.0, 5.0], "life": [20, 100, 40, 75], "perf": 100, "pre": 0, "risk": [4.5, 5.0, 4.3], "comment": "", "dAR": [3.43, 4.06, 3.02, 3.33, 3.44, 4.17, 3.81], "dAL": [53.33, 60.0, 48.89, 75.56], "cAR": [3.54, 4.07, 3.09, 2.94, 3.21, 4.2, 3.65], "cAL": [51.76, 66.27, 49.8, 74.51], "dT": 9, "dM": [{"n": "柳 萌々香", "r": [2.2, 3.5, 3.3, 3.5, 3.3, 4.5, 5.0]}, {"n": "マッグレガーエマ幸代", "r": [4.2, 4.0, 2.5, 3.5, 4.8, 5.0, 3.7]}, {"n": "近藤千瑳", "r": [3.8, 5.0, 3.3, 3.5, 4.3, 5.0, 4.0]}, {"n": "上薗 友博", "r": [3.8, 5.0, 2.5, 3.5, 3.0, 3.5, 4.0]}, {"n": "島林大地", "r": [2.5, 2.0, 3.0, 2.5, 2.5, 2.5, 2.3]}, {"n": "石水眞里", "r": [3.2, 3.5, 3.0, 3.5, 3.3, 3.5, 3.0]}, {"n": "村本 智子", "r": [4.2, 5.0, 3.3, 3.5, 3.5, 5.0, 5.0]}, {"n": "小坪貴博", "r": [4.5, 5.0, 3.8, 3.5, 4.0, 5.0, 5.0]}, {"n": "松村典泰", "r": [2.5, 3.5, 2.5, 3.0, 2.3, 3.5, 2.3]}], "rR": [14, 16, 25, 21, 20, 15, 7], "oR": 8, "oT": 51}, {"date": "2026/03/03", "name": "小坪貴博", "role": "なし", "role_group": "その他", "branch": "", "dept": "", "radar": [4.5, 5.0, 3.8, 3.5, 4.0, 5.0, 5.0], "life": [20, 60, 60, 100], "perf": 90, "pre": 10, "risk": [1.5, 2.7, 4.0], "comment": "", "dAR": [3.43, 4.06, 3.02, 3.33, 3.44, 4.17, 3.81], "dAL": [53.33, 60.0, 48.89, 75.56], "cAR": [3.54, 4.07, 3.09, 2.94, 3.21, 4.2, 3.65], "cAL": [51.76, 66.27, 49.8, 74.51], "dT": 9, "dM": [{"n": "柳 萌々香", "r": [2.2, 3.5, 3.3, 3.5, 3.3, 4.5, 5.0]}, {"n": "マッグレガーエマ幸代", "r": [4.2, 4.0, 2.5, 3.5, 4.8, 5.0, 3.7]}, {"n": "近藤千瑳", "r": [3.8, 5.0, 3.3, 3.5, 4.3, 5.0, 4.0]}, {"n": "上薗 友博", "r": [3.8, 5.0, 2.5, 3.5, 3.0, 3.5, 4.0]}, {"n": "島林大地", "r": [2.5, 2.0, 3.0, 2.5, 2.5, 2.5, 2.3]}, {"n": "石水眞里", "r": [3.2, 3.5, 3.0, 3.5, 3.3, 3.5, 3.0]}, {"n": "村本 智子", "r": [4.2, 5.0, 3.3, 3.5, 3.5, 5.0, 5.0]}, {"n": "小坪貴博", "r": [4.5, 5.0, 3.8, 3.5, 4.0, 5.0, 5.0]}, {"n": "松村典泰", "r": [2.5, 3.5, 2.5, 3.0, 2.3, 3.5, 2.3]}], "rR": [6, 17, 9, 22, 11, 16, 8], "oR": 4, "oT": 51}, {"date": "2026/03/03", "name": "前田 千遥", "role": "作業員", "role_group": "一般社員・技能職", "branch": "", "dept": "", "radar": [4.7, 4.0, 3.5, 1.5, 3.5, 5.0, 3.7], "life": [20, 80, 40, 60], "perf": 80, "pre": 20, "risk": [5.0, 4.3, 7.7], "comment": "", "dAR": [3.81, 4.07, 3.44, 3.23, 3.75, 4.37, 3.86], "dAL": [37.33, 70.67, 48.0, 70.0], "cAR": [3.54, 4.07, 3.09, 2.94, 3.21, 4.2, 3.65], "cAL": [51.76, 66.27, 49.8, 74.51], "dT": 15, "dM": [{"n": "藤本真衣", "r": [4.0, 5.0, 3.5, 3.0, 3.8, 5.0, 4.7]}, {"n": "早川 麻紀", "r": [2.7, 2.0, 3.5, 3.0, 3.8, 2.5, 2.7]}, {"n": "馬野直美", "r": [4.3, 5.0, 3.8, 4.5, 4.5, 5.0, 5.0]}, {"n": "白川麻美", "r": [4.0, 4.5, 3.0, 3.0, 3.8, 4.0, 3.7]}, {"n": "若井 美穂", "r": [4.7, 5.0, 4.0, 4.0, 4.5, 5.0, 5.0]}, {"n": "松川絹代", "r": [3.3, 4.0, 3.0, 3.0, 3.0, 5.0, 3.7]}, {"n": "髙橋 絵美", "r": [4.3, 5.0, 4.3, 4.0, 4.0, 4.5, 4.0]}, {"n": "中尾レイ子", "r": [4.2, 4.5, 3.3, 4.0, 3.0, 5.0, 4.3]}, {"n": "井上 真理子", "r": [3.7, 5.0, 3.8, 3.5, 4.0, 4.0, 2.7]}, {"n": "畑野 美佳", "r": [4.0, 2.5, 3.0, 1.5, 3.3, 4.0, 3.7]}, {"n": "竹内千紗", "r": [2.8, 3.0, 2.5, 3.5, 4.5, 4.0, 3.7]}, {"n": "前田 千遥", "r": [4.7, 4.0, 3.5, 1.5, 3.5, 5.0, 3.7]}, {"n": "中西優保", "r": [4.5, 4.5, 3.8, 3.5, 3.5, 5.0, 4.0]}, {"n": "國樹 彩乃", "r": [3.3, 3.5, 3.8, 3.5, 4.5, 3.5, 4.3]}, {"n": "榎木 陸人", "r": [2.7, 3.5, 2.8, 3.0, 2.5, 4.0, 2.7]}], "rR": [4, 34, 16, 48, 21, 17, 30], "oR": 25, "oT": 51}, {"date": "2026/03/03", "name": "中西優保", "role": "技術職", "role_group": "一般社員・技能職", "branch": "", "dept": "", "radar": [4.5, 4.5, 3.8, 3.5, 3.5, 5.0, 4.0], "life": [20, 60, 40, 60], "perf": 100, "pre": 0, "risk": [1.5, 4.7, 7.3], "comment": "", "dAR": [3.81, 4.07, 3.44, 3.23, 3.75, 4.37, 3.86], "dAL": [37.33, 70.67, 48.0, 70.0], "cAR": [3.54, 4.07, 3.09, 2.94, 3.21, 4.2, 3.65], "cAL": [51.76, 66.27, 49.8, 74.51], "dT": 15, "dM": [{"n": "藤本真衣", "r": [4.0, 5.0, 3.5, 3.0, 3.8, 5.0, 4.7]}, {"n": "早川 麻紀", "r": [2.7, 2.0, 3.5, 3.0, 3.8, 2.5, 2.7]}, {"n": "馬野直美", "r": [4.3, 5.0, 3.8, 4.5, 4.5, 5.0, 5.0]}, {"n": "白川麻美", "r": [4.0, 4.5, 3.0, 3.0, 3.8, 4.0, 3.7]}, {"n": "若井 美穂", "r": [4.7, 5.0, 4.0, 4.0, 4.5, 5.0, 5.0]}, {"n": "松川絹代", "r": [3.3, 4.0, 3.0, 3.0, 3.0, 5.0, 3.7]}, {"n": "髙橋 絵美", "r": [4.3, 5.0, 4.3, 4.0, 4.0, 4.5, 4.0]}, {"n": "中尾レイ子", "r": [4.2, 4.5, 3.3, 4.0, 3.0, 5.0, 4.3]}, {"n": "井上 真理子", "r": [3.7, 5.0, 3.8, 3.5, 4.0, 4.0, 2.7]}, {"n": "畑野 美佳", "r": [4.0, 2.5, 3.0, 1.5, 3.3, 4.0, 3.7]}, {"n": "竹内千紗", "r": [2.8, 3.0, 2.5, 3.5, 4.5, 4.0, 3.7]}, {"n": "前田 千遥", "r": [4.7, 4.0, 3.5, 1.5, 3.5, 5.0, 3.7]}, {"n": "中西優保", "r": [4.5, 4.5, 3.8, 3.5, 3.5, 5.0, 4.0]}, {"n": "國樹 彩乃", "r": [3.3, 3.5, 3.8, 3.5, 4.5, 3.5, 4.3]}, {"n": "榎木 陸人", "r": [2.7, 3.5, 2.8, 3.0, 2.5, 4.0, 2.7]}], "rR": [7, 26, 10, 23, 22, 18, 22], "oR": 12, "oT": 51}, {"date": "2026/03/03", "name": "國樹 彩乃", "role": "社員", "role_group": "一般社員・技能職", "branch": "", "dept": "", "radar": [3.3, 3.5, 3.8, 3.5, 4.5, 3.5, 4.3], "life": [80, 80, 40, 75], "perf": 70, "pre": 30, "risk": [2.0, 3.7, 3.3], "comment": "", "dAR": [3.81, 4.07, 3.44, 3.23, 3.75, 4.37, 3.86], "dAL": [37.33, 70.67, 48.0, 70.0], "cAR": [3.54, 4.07, 3.09, 2.94, 3.21, 4.2, 3.65], "cAL": [51.76, 66.27, 49.8, 74.51], "dT": 15, "dM": [{"n": "藤本真衣", "r": [4.0, 5.0, 3.5, 3.0, 3.8, 5.0, 4.7]}, {"n": "早川 麻紀", "r": [2.7, 2.0, 3.5, 3.0, 3.8, 2.5, 2.7]}, {"n": "馬野直美", "r": [4.3, 5.0, 3.8, 4.5, 4.5, 5.0, 5.0]}, {"n": "白川麻美", "r": [4.0, 4.5, 3.0, 3.0, 3.8, 4.0, 3.7]}, {"n": "若井 美穂", "r": [4.7, 5.0, 4.0, 4.0, 4.5, 5.0, 5.0]}, {"n": "松川絹代", "r": [3.3, 4.0, 3.0, 3.0, 3.0, 5.0, 3.7]}, {"n": "髙橋 絵美", "r": [4.3, 5.0, 4.3, 4.0, 4.0, 4.5, 4.0]}, {"n": "中尾レイ子", "r": [4.2, 4.5, 3.3, 4.0, 3.0, 5.0, 4.3]}, {"n": "井上 真理子", "r": [3.7, 5.0, 3.8, 3.5, 4.0, 4.0, 2.7]}, {"n": "畑野 美佳", "r": [4.0, 2.5, 3.0, 1.5, 3.3, 4.0, 3.7]}, {"n": "竹内千紗", "r": [2.8, 3.0, 2.5, 3.5, 4.5, 4.0, 3.7]}, {"n": "前田 千遥", "r": [4.7, 4.0, 3.5, 1.5, 3.5, 5.0, 3.7]}, {"n": "中西優保", "r": [4.5, 4.5, 3.8, 3.5, 3.5, 5.0, 4.0]}, {"n": "國樹 彩乃", "r": [3.3, 3.5, 3.8, 3.5, 4.5, 3.5, 4.3]}, {"n": "榎木 陸人", "r": [2.7, 3.5, 2.8, 3.0, 2.5, 4.0, 2.7]}], "rR": [36, 39, 11, 24, 6, 43, 15], "oR": 21, "oT": 51}, {"date": "2026/03/03", "name": "山本 弘", "role": "課長", "role_group": "課長・課長補佐", "branch": "", "dept": "", "radar": [2.3, 3.5, 1.8, 2.5, 2.3, 4.0, 3.3], "life": [20, 60, 20, 40], "perf": 20, "pre": 80, "risk": [6.5, 7.3, 7.3], "comment": "", "dAR": [2.98, 3.6, 2.88, 2.8, 2.68, 4.0, 3.32], "dAL": [72.0, 72.0, 48.0, 71.0], "cAR": [3.54, 4.07, 3.09, 2.94, 3.21, 4.2, 3.65], "cAL": [51.76, 66.27, 49.8, 74.51], "dT": 5, "dM": [{"n": "山本恒平", "r": [3.0, 4.5, 3.3, 2.0, 2.8, 4.5, 4.3]}, {"n": "木野 武", "r": [1.7, 4.0, 3.3, 1.5, 2.0, 3.0, 1.7]}, {"n": "櫻井秀樹", "r": [4.2, 3.0, 2.5, 4.0, 3.3, 4.5, 4.0]}, {"n": "山本 弘", "r": [2.3, 3.5, 1.8, 2.5, 2.3, 4.0, 3.3]}, {"n": "中田 康介", "r": [3.7, 3.0, 3.5, 4.0, 3.0, 4.0, 3.3]}], "rR": [48, 40, 50, 39, 44, 37, 36], "oR": 43, "oT": 51}, {"date": "2026/03/03", "name": "中田 康介", "role": "課長補佐", "role_group": "課長・課長補佐", "branch": "", "dept": "", "radar": [3.7, 3.0, 3.5, 4.0, 3.0, 4.0, 3.3], "life": [100, 100, 60, 65], "perf": 60, "pre": 40, "risk": [3.5, 5.3, 6.7], "comment": "", "dAR": [2.98, 3.6, 2.88, 2.8, 2.68, 4.0, 3.32], "dAL": [72.0, 72.0, 48.0, 71.0], "cAR": [3.54, 4.07, 3.09, 2.94, 3.21, 4.2, 3.65], "cAL": [51.76, 66.27, 49.8, 74.51], "dT": 5, "dM": [{"n": "山本恒平", "r": [3.0, 4.5, 3.3, 2.0, 2.8, 4.5, 4.3]}, {"n": "木野 武", "r": [1.7, 4.0, 3.3, 1.5, 2.0, 3.0, 1.7]}, {"n": "櫻井秀樹", "r": [4.2, 3.0, 2.5, 4.0, 3.3, 4.5, 4.0]}, {"n": "山本 弘", "r": [2.3, 3.5, 1.8, 2.5, 2.3, 4.0, 3.3]}, {"n": "中田 康介", "r": [3.7, 3.0, 3.5, 4.0, 3.0, 4.0, 3.3]}], "rR": [27, 45, 17, 7, 34, 38, 37], "oR": 30, "oT": 51}, {"date": "2026/03/03", "name": "松村典泰", "role": "無し", "role_group": "その他", "branch": "", "dept": "", "radar": [2.5, 3.5, 2.5, 3.0, 2.3, 3.5, 2.3], "life": [80, 40, 20, 55], "perf": 50, "pre": 50, "risk": [6.5, 6.3, 6.7], "comment": "", "dAR": [3.43, 4.06, 3.02, 3.33, 3.44, 4.17, 3.81], "dAL": [53.33, 60.0, 48.89, 75.56], "cAR": [3.54, 4.07, 3.09, 2.94, 3.21, 4.2, 3.65], "cAL": [51.76, 66.27, 49.8, 74.51], "dT": 9, "dM": [{"n": "柳 萌々香", "r": [2.2, 3.5, 3.3, 3.5, 3.3, 4.5, 5.0]}, {"n": "マッグレガーエマ幸代", "r": [4.2, 4.0, 2.5, 3.5, 4.8, 5.0, 3.7]}, {"n": "近藤千瑳", "r": [3.8, 5.0, 3.3, 3.5, 4.3, 5.0, 4.0]}, {"n": "上薗 友博", "r": [3.8, 5.0, 2.5, 3.5, 3.0, 3.5, 4.0]}, {"n": "島林大地", "r": [2.5, 2.0, 3.0, 2.5, 2.5, 2.5, 2.3]}, {"n": "石水眞里", "r": [3.2, 3.5, 3.0, 3.5, 3.3, 3.5, 3.0]}, {"n": "村本 智子", "r": [4.2, 5.0, 3.3, 3.5, 3.5, 5.0, 5.0]}, {"n": "小坪貴博", "r": [4.5, 5.0, 3.8, 3.5, 4.0, 5.0, 5.0]}, {"n": "松村典泰", "r": [2.5, 3.5, 2.5, 3.0, 2.3, 3.5, 2.3]}], "rR": [47, 41, 44, 33, 45, 44, 48], "oR": 45, "oT": 51}, {"date": "2026/03/03", "name": "榎木 陸人", "role": "粉体製造部", "role_group": "一般社員・技能職", "branch": "", "dept": "", "radar": [2.7, 3.5, 2.8, 3.0, 2.5, 4.0, 2.7], "life": [20, 100, 40, 70], "perf": 85, "pre": 15, "risk": [6.5, 4.7, 6.3], "comment": "", "dAR": [3.81, 4.07, 3.44, 3.23, 3.75, 4.37, 3.86], "dAL": [37.33, 70.67, 48.0, 70.0], "cAR": [3.54, 4.07, 3.09, 2.94, 3.21, 4.2, 3.65], "cAL": [51.76, 66.27, 49.8, 74.51], "dT": 15, "dM": [{"n": "藤本真衣", "r": [4.0, 5.0, 3.5, 3.0, 3.8, 5.0, 4.7]}, {"n": "早川 麻紀", "r": [2.7, 2.0, 3.5, 3.0, 3.8, 2.5, 2.7]}, {"n": "馬野直美", "r": [4.3, 5.0, 3.8, 4.5, 4.5, 5.0, 5.0]}, {"n": "白川麻美", "r": [4.0, 4.5, 3.0, 3.0, 3.8, 4.0, 3.7]}, {"n": "若井 美穂", "r": [4.7, 5.0, 4.0, 4.0, 4.5, 5.0, 5.0]}, {"n": "松川絹代", "r": [3.3, 4.0, 3.0, 3.0, 3.0, 5.0, 3.7]}, {"n": "髙橋 絵美", "r": [4.3, 5.0, 4.3, 4.0, 4.0, 4.5, 4.0]}, {"n": "中尾レイ子", "r": [4.2, 4.5, 3.3, 4.0, 3.0, 5.0, 4.3]}, {"n": "井上 真理子", "r": [3.7, 5.0, 3.8, 3.5, 4.0, 4.0, 2.7]}, {"n": "畑野 美佳", "r": [4.0, 2.5, 3.0, 1.5, 3.3, 4.0, 3.7]}, {"n": "竹内千紗", "r": [2.8, 3.0, 2.5, 3.5, 4.5, 4.0, 3.7]}, {"n": "前田 千遥", "r": [4.7, 4.0, 3.5, 1.5, 3.5, 5.0, 3.7]}, {"n": "中西優保", "r": [4.5, 4.5, 3.8, 3.5, 3.5, 5.0, 4.0]}, {"n": "國樹 彩乃", "r": [3.3, 3.5, 3.8, 3.5, 4.5, 3.5, 4.3]}, {"n": "榎木 陸人", "r": [2.7, 3.5, 2.8, 3.0, 2.5, 4.0, 2.7]}], "rR": [45, 42, 38, 34, 42, 39, 43], "oR": 39, "oT": 51}, {"date": "2026/03/03", "name": "髙﨑 和浩", "role": "取締役 工場長", "role_group": "役員・経営層", "branch": "", "dept": "", "radar": [3.5, 5.0, 3.5, 3.0, 3.3, 4.5, 3.3], "life": [20, 60, 60, 85], "perf": 80, "pre": 20, "risk": [2.0, 6.0, 4.0], "comment": "", "dAR": [3.5, 5.0, 3.65, 3.25, 3.55, 4.5, 3.65], "dAL": [50.0, 60.0, 50.0, 72.5], "cAR": [3.54, 4.07, 3.09, 2.94, 3.21, 4.2, 3.65], "cAL": [51.76, 66.27, 49.8, 74.51], "dT": 2, "dM": [{"n": "髙﨑 和浩", "r": [3.5, 5.0, 3.5, 3.0, 3.3, 4.5, 3.3]}, {"n": "松野 武司", "r": [3.5, 5.0, 3.8, 3.5, 3.8, 4.5, 4.0]}], "rR": [29, 18, 18, 35, 28, 28, 38], "oR": 23, "oT": 51}, {"date": "2026/03/03", "name": "松野 武司", "role": "専務取締役", "role_group": "役員・経営層", "branch": "", "dept": "", "radar": [3.5, 5.0, 3.8, 3.5, 3.8, 4.5, 4.0], "life": [80, 60, 40, 60], "perf": 100, "pre": 0, "risk": [2.0, 5.3, 4.0], "comment": "", "dAR": [3.5, 5.0, 3.65, 3.25, 3.55, 4.5, 3.65], "dAL": [50.0, 60.0, 50.0, 72.5], "cAR": [3.54, 4.07, 3.09, 2.94, 3.21, 4.2, 3.65], "cAL": [51.76, 66.27, 49.8, 74.51], "dT": 2, "dM": [{"n": "髙﨑 和浩", "r": [3.5, 5.0, 3.5, 3.0, 3.3, 4.5, 3.3]}, {"n": "松野 武司", "r": [3.5, 5.0, 3.8, 3.5, 3.8, 4.5, 4.0]}], "rR": [30, 19, 12, 25, 16, 29, 23], "oR": 14, "oT": 51}];
+var GRP_LIST=[{"name": "係長", "avg_radar": [3.27, 3.67, 2.93, 2.83, 2.93, 3.75, 3.72], "avg_life": [50.0, 56.67, 50.0, 87.5], "count": 6, "rR": [5, 6, 4, 4, 4, 6, 3]}, {"name": "課長・課長補佐", "avg_radar": [2.98, 3.6, 2.88, 2.8, 2.68, 4.0, 3.32], "avg_life": [72.0, 72.0, 48.0, 71.0], "count": 5, "rR": [7, 7, 5, 5, 6, 5, 6]}, {"name": "その他", "avg_radar": [3.43, 4.06, 3.02, 3.33, 3.44, 4.17, 3.81], "avg_life": [53.33, 60.0, 48.89, 75.56], "count": 9, "rR": [4, 4, 3, 1, 3, 4, 2]}, {"name": "主任・副主任", "avg_radar": [3.73, 4.38, 2.86, 2.62, 2.81, 4.42, 3.68], "avg_life": [56.67, 66.67, 51.67, 74.58], "count": 12, "rR": [2, 2, 6, 6, 5, 2, 4]}, {"name": "部長", "avg_radar": [3.15, 3.75, 2.65, 1.25, 2.25, 3.25, 1.8], "avg_life": [80.0, 80.0, 60.0, 75.0], "count": 2, "rR": [6, 5, 7, 7, 7, 7, 7]}, {"name": "一般社員・技能職", "avg_radar": [3.81, 4.07, 3.44, 3.23, 3.75, 4.37, 3.86], "avg_life": [37.33, 70.67, 48.0, 70.0], "count": 15, "rR": [1, 3, 2, 3, 1, 3, 1]}, {"name": "役員・経営層", "avg_radar": [3.5, 5.0, 3.65, 3.25, 3.55, 4.5, 3.65], "avg_life": [50.0, 60.0, 50.0, 72.5], "count": 2, "rR": [3, 1, 1, 2, 2, 1, 5]}];
+var COMP_AVG_RADAR=[3.54, 4.07, 3.09, 2.94, 3.21, 4.2, 3.65];
+var COMP_AVG_LIFE=[51.76, 66.27, 49.8, 74.51];
+var N_TOTAL=51;
+var N_GROUPS=7;
 
-let currentTab='sleep';
-let charts={};
+var empSel=document.getElementById('empSel');
+EMP.forEach(function(e,i){
+  var o=document.createElement('option');
+  o.value=i;
+  o.textContent=e.name+'（'+e.role_group+'）';
+  empSel.appendChild(o);
+});
+var grpSel=document.getElementById('grpSel');
+GRP_LIST.forEach(function(g,i){
+  var o=document.createElement('option');
+  o.value=i;
+  o.textContent=g.name+'（'+g.count+'名）';
+  grpSel.appendChild(o);
+});
 
-function bc(c){return c==='ok'?'b-ok':c==='bad'?'b-bad':'b-warn';}
+function setMode(mode){
+  document.getElementById('btn-emp').classList.toggle('active',mode==='emp');
+  document.getElementById('btn-grp').classList.toggle('active',mode==='grp');
+  document.getElementById('empSel').style.display=mode==='emp'?'':'none';
+  document.getElementById('grpSel').style.display=mode==='grp'?'':'none';
+  document.getElementById('welcome').style.display='flex';
+  document.getElementById('db').style.display='none';
+  document.getElementById('welcome-title').textContent=mode==='emp'?'従業員を選択してください':'役職グループを選択してください';
+  document.getElementById('welcome-desc').textContent=mode==='emp'?'右上のプルダウンから氏名を選ぶと個人のダッシュボードが表示されます。':'右上のプルダウンから役職グループを選ぶと分析ダッシュボードが表示されます。';
+  document.getElementById('topbar-sub').textContent=mode==='emp'?'クローバーコスメ｜個人ウェルビーイング レポート':'クローバーコスメ｜役職グループ別 レポート';
+}
 
-function buildCharts(e){
-  const isDark=matchMedia('(prefers-color-scheme:dark)').matches;
-  const tc=isDark?'rgba(255,255,255,0.55)':'rgba(0,0,0,0.45)';
-  const gc=isDark?'rgba(255,255,255,0.08)':'rgba(0,0,0,0.07)';
+var CH={};
+function killCharts(){Object.values(CH).forEach(function(c){if(c)c.destroy();});CH={};}
 
-  if(charts.radar){charts.radar.destroy();}
-  charts.radar=new Chart(document.getElementById('cRadar'),{
+function selectEmp(){
+  var idx=empSel.value;
+  if(idx===''){document.getElementById('welcome').style.display='flex';document.getElementById('db').style.display='none';return;}
+  document.getElementById('welcome').style.display='none';
+  document.getElementById('db').style.display='block';
+  document.getElementById('emp-view').style.display='block';
+  document.getElementById('grp-view').style.display='none';
+  renderEmp(EMP[+idx]);
+}
+
+function renderEmp(e){
+  document.getElementById('i-name').textContent=e.name;
+  document.getElementById('i-date').textContent=e.date;
+  document.getElementById('i-role').textContent=e.role;
+  document.getElementById('i-rgroup').textContent=e.role_group;
+  document.getElementById('p-perf').textContent=e.perf+'%';
+  document.getElementById('p-pre').textContent=e.pre+'%';
+
+  document.getElementById('ranks-summary').innerHTML=
+    RADAR_FULL.map(function(l,i){
+      return '<div class="rk"><div class="rl">'+l+'</div><div><span class="rn">'+e.rR[i]+'</span><span class="rt"> / '+N_TOTAL+'</span></div><div class="ru">位</div></div>';
+    }).join('')+
+    '<div class="rk"><div class="rl">全社総合</div><div><span class="rn">'+e.oR+'</span><span class="rt"> / '+N_TOTAL+'</span></div><div class="ru">位</div></div>';
+
+  document.getElementById('scores-row').innerHTML=
+    RADAR_FULL.map(function(l,i){
+      return '<div class="sc"><div class="sl">'+l+'</div><div class="sv">'+e.radar[i].toFixed(1)+'</div><div class="sa">全社平均 '+COMP_AVG_RADAR[i].toFixed(2)+'</div></div>';
+    }).join('')+
+    '<div class="sc"><div class="sl">総合平均</div><div class="sv">'+(e.radar.reduce(function(a,b){return a+b;},0)/7).toFixed(1)+'</div><div class="sa">全社平均 '+(COMP_AVG_RADAR.reduce(function(a,b){return a+b;},0)/7).toFixed(2)+'</div></div>';
+
+  killCharts();
+
+  CH.radar=new Chart(document.getElementById('cRadar'),{
     type:'radar',
-    data:{
-      labels:['コミュニケーション','問題解決','チームワーク','創造性','リーダーシップ','専門知識'],
-      datasets:[{label:'スコア',data:e.radar,
-        backgroundColor:'rgba(127,119,221,0.2)',borderColor:'#7F77DD',
-        pointBackgroundColor:'#7F77DD',pointRadius:4,borderWidth:2}]
-    },
-    options:{responsive:true,maintainAspectRatio:false,
-      plugins:{legend:{display:false}},
-      scales:{r:{min:0,max:100,
-        ticks:{stepSize:25,color:tc,font:{size:10},backdropColor:'transparent'},
-        grid:{color:gc},angleLines:{color:gc},
-        pointLabels:{color:tc,font:{size:10}}}}}
-  });
-
-  const slColors=e.sleepDaily.map(v=>v>=7?'#1D9E75':v>=6?'#EF9F27':'#E24B4A');
-  if(charts.sleep){charts.sleep.destroy();}
-  charts.sleep=new Chart(document.getElementById('cSleep'),{
-    type:'bar',
-    data:{labels:DAYS,datasets:[{label:'睡眠(h)',data:e.sleepDaily,
-      backgroundColor:slColors,borderRadius:3,borderSkipped:false}]},
-    options:{responsive:true,maintainAspectRatio:false,
-      plugins:{legend:{display:false},tooltip:{callbacks:{label:c=>c.parsed.y.toFixed(1)+'h'}}},
-      scales:{
-        x:{ticks:{color:tc,font:{size:10}},grid:{display:false}},
-        y:{min:0,max:10,ticks:{color:tc,font:{size:10},callback:v=>v+'h'},grid:{color:gc}}}}
-  });
-
-  buildTrend(e);
-
-  if(charts.dough){charts.dough.destroy();}
-  charts.dough=new Chart(document.getElementById('cDough'),{
-    type:'doughnut',
-    data:{labels:PRE_LABELS,datasets:[{data:e.parts,
-      backgroundColor:PRE_COLORS,borderWidth:0,hoverOffset:4}]},
-    options:{responsive:true,maintainAspectRatio:false,cutout:'65%',
-      plugins:{legend:{display:false}}}
-  });
-
-  const bd=document.getElementById('pre-breakdown');
-  bd.innerHTML=PRE_LABELS.map((l,i)=>
-    `<div style="display:flex;align-items:center;gap:8px;margin-bottom:8px;font-size:12px;">
-      <span style="width:10px;height:10px;border-radius:2px;background:${PRE_COLORS[i]};flex-shrink:0;"></span>
-      <span style="color:var(--color-text-secondary);">${l}</span>
-      <span style="margin-left:auto;font-weight:500;">${e.parts[i]}%</span>
-    </div>`).join('');
-}
-
-function buildTrend(e){
-  let empD,teamD;
-  if(currentTab==='sleep'){empD=e.tSleep;teamD=TEAM_AVG.sleep;}
-  else if(currentTab==='ex'){empD=e.tEx;teamD=TEAM_AVG.ex;}
-  else{empD=e.tPre;teamD=TEAM_AVG.pre;}
-  const isDark=matchMedia('(prefers-color-scheme:dark)').matches;
-  const tc=isDark?'rgba(255,255,255,0.55)':'rgba(0,0,0,0.45)';
-  const gc=isDark?'rgba(255,255,255,0.08)':'rgba(0,0,0,0.07)';
-  if(charts.trend){charts.trend.destroy();}
-  charts.trend=new Chart(document.getElementById('cTrend'),{
-    type:'line',
-    data:{labels:MONTHS,datasets:[
-      {label:e.name,data:empD,borderColor:'#7F77DD',backgroundColor:'rgba(127,119,221,0.1)',
-       tension:0.4,fill:true,borderWidth:2,pointRadius:3},
-      {label:'チーム平均',data:teamD,borderColor:'#1D9E75',backgroundColor:'transparent',
-       tension:0.4,borderDash:[5,4],borderWidth:1.5,pointRadius:2}
+    data:{labels:RADAR_SHORT,datasets:[
+      {label:'個人',data:e.radar,borderColor:'#2BBFA8',backgroundColor:'rgba(43,191,168,0.18)',pointBackgroundColor:'#2BBFA8',pointRadius:3,borderWidth:2},
+      {label:'グループ平均',data:e.dAR,borderColor:'#F5C842',backgroundColor:'rgba(245,200,66,0.07)',pointBackgroundColor:'#F5C842',pointRadius:2,borderWidth:1.5,borderDash:[5,3]},
+      {label:'全社',data:COMP_AVG_RADAR,borderColor:'#F4A57A',backgroundColor:'rgba(244,165,122,0.05)',pointBackgroundColor:'#F4A57A',pointRadius:2,borderWidth:1.5,borderDash:[2,3]}
     ]},
-    options:{responsive:true,maintainAspectRatio:false,
-      plugins:{legend:{display:false}},
-      scales:{
-        x:{ticks:{color:tc,font:{size:11}},grid:{display:false}},
-        y:{ticks:{color:tc,font:{size:10}},grid:{color:gc}}}}
+    options:{responsive:true,maintainAspectRatio:false,plugins:{legend:{display:false}},
+      scales:{r:{min:0,max:5,ticks:{stepSize:1,color:'#888',font:{size:8},backdropColor:'transparent'},
+        grid:{color:'rgba(0,0,0,0.07)'},angleLines:{color:'rgba(0,0,0,0.07)'},
+        pointLabels:{color:'#444',font:{size:9}}}}}
+  });
+
+  CH.life=new Chart(document.getElementById('cLife'),{
+    type:'bar',
+    data:{labels:LIFE_LABELS,datasets:[
+      {label:'個人',data:e.life,backgroundColor:'#2BBFA8',borderRadius:3,borderSkipped:false},
+      {label:'グループ平均',data:e.dAL,backgroundColor:'#F5C842',borderRadius:3,borderSkipped:false},
+      {label:'全社',data:COMP_AVG_LIFE,backgroundColor:'#F4A57A',borderRadius:3,borderSkipped:false}
+    ]},
+    options:{indexAxis:'y',responsive:true,maintainAspectRatio:false,
+      plugins:{legend:{display:false},tooltip:{callbacks:{label:function(c){return c.dataset.label+': '+Math.round(c.parsed.x)+'%';}}}},
+      scales:{x:{min:0,max:100,ticks:{color:'#888',font:{size:9},callback:function(v){return v+'%';}},grid:{color:'rgba(0,0,0,0.06)'}},
+        y:{ticks:{color:'#444',font:{size:11}},grid:{display:false}}}}
+  });
+
+  CH.risk=new Chart(document.getElementById('cRisk'),{
+    type:'bar',
+    data:{labels:['職場環境のリスク','体のリスク','心のリスク'],
+      datasets:[{data:e.risk,backgroundColor:['#2BBFA8','#4DD9C0','#A8E6DC'],borderRadius:4,borderSkipped:false}]},
+    options:{indexAxis:'y',responsive:true,maintainAspectRatio:false,plugins:{legend:{display:false}},
+      scales:{x:{min:0,max:10,ticks:{color:'#888',font:{size:9},stepSize:1},grid:{color:'rgba(0,0,0,0.06)'}},
+        y:{ticks:{color:'#444',font:{size:10}},grid:{display:false}}}}
+  });
+
+  CH.pie=new Chart(document.getElementById('cPie'),{
+    type:'pie',
+    data:{labels:['パフォーマンス','プレゼンティーズム'],datasets:[{data:[e.perf,e.pre],backgroundColor:['#2BBFA8','#A8E6DC'],borderWidth:0}]},
+    options:{responsive:true,maintainAspectRatio:false,plugins:{legend:{display:false},tooltip:{callbacks:{label:function(c){return c.label+': '+c.parsed+'%';}}}}}
+  });
+
+  // 役職グループ別比較
+  var gcGrid=document.getElementById('grp-compare-grid');
+  gcGrid.innerHTML='';
+  RADAR_FULL.forEach(function(label,idx){
+    var cid='cGC'+idx;
+    var div=document.createElement('div');div.className='rp';
+    div.innerHTML='<div class="rp-title">'+label+'</div><div class="rp-sub">全役職グループの平均スコア比較</div><div style="position:relative;height:165px;"><canvas id="'+cid+'"></canvas></div>';
+    gcGrid.appendChild(div);
+    CH['gc'+idx]=new Chart(document.getElementById(cid),{
+      type:'bar',
+      data:{labels:GRP_LIST.map(function(g){return g.name===e.role_group?'★'+g.name:g.name;}),
+        datasets:[{data:GRP_LIST.map(function(g){return g.avg_radar[idx];}),
+          backgroundColor:GRP_LIST.map(function(g){return g.name===e.role_group?'#1A3A8F':'#4DD9C0';}),borderRadius:3,borderSkipped:false}]},
+      options:{responsive:true,maintainAspectRatio:false,
+        plugins:{legend:{display:false},tooltip:{callbacks:{label:function(c){return c.parsed.y.toFixed(2)+'点';}}}},
+        scales:{x:{ticks:{color:'#444',font:{size:8},maxRotation:40},grid:{display:false}},
+          y:{min:0,max:5,ticks:{color:'#888',font:{size:9},callback:function(v){return v+'点';}},grid:{color:'rgba(0,0,0,0.06)'}}}}
+    });
+  });
+
+  // グループ内個人別
+  var prGrid=document.getElementById('personal-rank-grid');
+  prGrid.innerHTML='';
+  RADAR_FULL.forEach(function(label,idx){
+    var cid='cPR'+idx;
+    var div=document.createElement('div');div.className='rp';
+    div.innerHTML='<div class="rp-title">'+label+'</div><div class="rp-sub">'+e.rR[idx]+'位 / '+N_TOTAL+'名中（全社）</div><div style="position:relative;height:165px;"><canvas id="'+cid+'"></canvas></div>';
+    prGrid.appendChild(div);
+    CH['pr'+idx]=new Chart(document.getElementById(cid),{
+      type:'bar',
+      data:{labels:e.dM.map(function(m){return m.n===e.name?'★'+m.n:m.n;}),
+        datasets:[{data:e.dM.map(function(m){return m.r[idx];}),
+          backgroundColor:e.dM.map(function(m){return m.n===e.name?'#1A3A8F':'#4DD9C0';}),borderRadius:3,borderSkipped:false}]},
+      options:{responsive:true,maintainAspectRatio:false,
+        plugins:{legend:{display:false},tooltip:{callbacks:{label:function(c){return c.parsed.y.toFixed(1)+'点';}}}},
+        scales:{x:{ticks:{color:'#444',font:{size:9},maxRotation:40},grid:{display:false}},
+          y:{min:0,max:5,ticks:{color:'#888',font:{size:9},callback:function(v){return v+'点';}},grid:{color:'rgba(0,0,0,0.06)'}}}}
+    });
   });
 }
 
-function onEmpChange(){
-  const e=EMP[+document.getElementById('empSel').value];
-  document.getElementById('v-sleep').textContent=e.vSleep;
-  document.getElementById('v-ex').textContent=e.vEx;
-  document.getElementById('v-nut').textContent=e.vNut;
-  document.getElementById('v-pre').textContent=e.vPre;
-  document.getElementById('pre-total').textContent=e.vPre;
-  document.getElementById('leg-emp').textContent=e.name;
-  const ob=document.getElementById('overall-badge');
-  ob.textContent='総合: '+e.overall; ob.className='badge b-'+bc(e.oClass);
-  [['b-sleep',e.bSleep,e.cSleep],['b-ex',e.bEx,e.cEx],['b-nut',e.bNut,e.cNut],['b-pre',e.bPre,e.cPre]]
-    .forEach(([id,txt,cls])=>{const el=document.getElementById(id);el.textContent=txt;el.className='badge b-'+bc(cls);});
-  buildCharts(e);
+function selectGrp(){
+  var idx=grpSel.value;
+  if(idx===''){document.getElementById('welcome').style.display='flex';document.getElementById('db').style.display='none';return;}
+  document.getElementById('welcome').style.display='none';
+  document.getElementById('db').style.display='block';
+  document.getElementById('emp-view').style.display='none';
+  document.getElementById('grp-view').style.display='block';
+  renderGrp(GRP_LIST[+idx]);
 }
 
-function switchTab(btn,tab){
-  document.querySelectorAll('.tab').forEach(b=>b.classList.remove('active'));
-  btn.classList.add('active');
-  currentTab=tab;
-  const e=EMP[+document.getElementById('empSel').value];
-  buildTrend(e);
-}
+function renderGrp(g){
+  document.getElementById('grp-badge').textContent=g.name;
+  document.getElementById('grp-meta').textContent='対象人数: '+g.count+'名　|　全'+N_GROUPS+'グループ中';
+  killCharts();
 
-buildCharts(EMP[0]);
+  CH.gRadar=new Chart(document.getElementById('gRadar'),{
+    type:'radar',
+    data:{labels:RADAR_SHORT,datasets:[
+      {label:'グループ平均',data:g.avg_radar,borderColor:'#7F77DD',backgroundColor:'rgba(127,119,221,0.18)',pointBackgroundColor:'#7F77DD',pointRadius:3,borderWidth:2},
+      {label:'全社平均',data:COMP_AVG_RADAR,borderColor:'#F4A57A',backgroundColor:'rgba(244,165,122,0.05)',pointBackgroundColor:'#F4A57A',pointRadius:2,borderWidth:1.5,borderDash:[2,3]}
+    ]},
+    options:{responsive:true,maintainAspectRatio:false,plugins:{legend:{display:false}},
+      scales:{r:{min:0,max:5,ticks:{stepSize:1,color:'#888',font:{size:8},backdropColor:'transparent'},
+        grid:{color:'rgba(0,0,0,0.07)'},angleLines:{color:'rgba(0,0,0,0.07)'},
+        pointLabels:{color:'#444',font:{size:9}}}}}
+  });
+
+  CH.gLife=new Chart(document.getElementById('gLife'),{
+    type:'bar',
+    data:{labels:LIFE_LABELS,datasets:[
+      {label:'グループ平均',data:g.avg_life,backgroundColor:'#7F77DD',borderRadius:3,borderSkipped:false},
+      {label:'全社平均',data:COMP_AVG_LIFE,backgroundColor:'#F4A57A',borderRadius:3,borderSkipped:false}
+    ]},
+    options:{indexAxis:'y',responsive:true,maintainAspectRatio:false,
+      plugins:{legend:{display:false},tooltip:{callbacks:{label:function(c){return c.dataset.label+': '+Math.round(c.parsed.x)+'%';}}}},
+      scales:{x:{min:0,max:100,ticks:{color:'#888',font:{size:9},callback:function(v){return v+'%';}},grid:{color:'rgba(0,0,0,0.06)'}},
+        y:{ticks:{color:'#444',font:{size:11}},grid:{display:false}}}}
+  });
+
+  var gGrid=document.getElementById('grp-rank-grid');
+  gGrid.innerHTML='';
+  RADAR_FULL.forEach(function(label,idx){
+    var cid='gR'+idx;
+    var div=document.createElement('div');div.className='rp';
+    div.innerHTML='<div class="rp-title">'+label+'</div><div class="rp-sub">'+g.rR[idx]+'位 / '+N_GROUPS+'グループ中</div><div style="position:relative;height:165px;"><canvas id="'+cid+'"></canvas></div>';
+    gGrid.appendChild(div);
+    CH['gr'+idx]=new Chart(document.getElementById(cid),{
+      type:'bar',
+      data:{labels:GRP_LIST.map(function(x){return x.name===g.name?'★'+x.name:x.name;}),
+        datasets:[{data:GRP_LIST.map(function(x){return x.avg_radar[idx];}),
+          backgroundColor:GRP_LIST.map(function(x){return x.name===g.name?'#7F77DD':'#4DD9C0';}),borderRadius:3,borderSkipped:false}]},
+      options:{responsive:true,maintainAspectRatio:false,
+        plugins:{legend:{display:false},tooltip:{callbacks:{label:function(c){return c.parsed.y.toFixed(2)+'点';}}}},
+        scales:{x:{ticks:{color:'#444',font:{size:8},maxRotation:40},grid:{display:false}},
+          y:{min:0,max:5,ticks:{color:'#888',font:{size:9},callback:function(v){return v+'点';}},grid:{color:'rgba(0,0,0,0.06)'}}}}
+    });
+  });
+}
 </script>
+</body>
+</html>
